@@ -1,0 +1,1397 @@
+{
+ "written": "2026-12-25 10:16:58",
+ "stage_id": 31,
+ "grid_sha256": "c39d449e56ba6776e8bb5122d0ed43693a5149d6c0e2d76d2763b8763e8fc536",
+ "src": {
+  "block_selection.py": "333dbb4a3dbc113a",
+  "calibration_methods.py": "867a6a0ae6f06f3a",
+  "core_mmd_energy.py": "47657ce325fb6474",
+  "dgps.py": "be5574f390286269",
+  "gate2b.py": "65363117a393a123",
+  "stage1_pipeline.py": "f9e0b8fdb17178a2",
+  "stage2a.py": "1dea977a11576edd",
+  "stage2b.py": "9f7e99449f6c2473",
+  "stage3a.py": "75b5b516a2a17b84",
+  "stage3b.py": "4434726fe5e77485"
+ },
+ "power": [
+  {
+   "cell": "c4_loc_0.15",
+   "base": 4,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_loc_0.3",
+   "base": 4,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_loc_0.5",
+   "base": 4,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_scale_0.2",
+   "base": 4,
+   "alt": "scale",
+   "effect": 0.2,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_scale_0.3",
+   "base": 4,
+   "alt": "scale",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_scale_0.4",
+   "base": 4,
+   "alt": "scale",
+   "effect": 0.4,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_xcorr_0.2",
+   "base": 4,
+   "alt": "xcorr",
+   "effect": 0.2,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_xcorr_0.25",
+   "base": 4,
+   "alt": "xcorr",
+   "effect": 0.25,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c4_xcorr_0.3",
+   "base": 4,
+   "alt": "xcorr",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_loc_0.15",
+   "base": 19,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_loc_0.3",
+   "base": 19,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_loc_0.5",
+   "base": 19,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_scale_0.8",
+   "base": 19,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_scale_1.5",
+   "base": 19,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c19_scale_3",
+   "base": 19,
+   "alt": "scale",
+   "effect": 3.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_loc_0.15",
+   "base": 22,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_loc_0.3",
+   "base": 22,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "bw0.5"
+    ],
+    [
+     "gaussian",
+     "bw2"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_loc_0.5",
+   "base": 22,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_scale_0.4",
+   "base": 22,
+   "alt": "scale",
+   "effect": 0.4,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_scale_0.8",
+   "base": 22,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "bw0.5"
+    ],
+    [
+     "gaussian",
+     "bw2"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_scale_1.2",
+   "base": 22,
+   "alt": "scale",
+   "effect": 1.2,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_xcorr_0.4",
+   "base": 22,
+   "alt": "xcorr",
+   "effect": 0.4,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_xcorr_0.5",
+   "base": 22,
+   "alt": "xcorr",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c22_xcorr_0.6",
+   "base": 22,
+   "alt": "xcorr",
+   "effect": 0.6,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_loc_0.15",
+   "base": 67,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_loc_0.3",
+   "base": 67,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_loc_0.5",
+   "base": 67,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_scale_0.8",
+   "base": 67,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_scale_1.5",
+   "base": 67,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c67_scale_3",
+   "base": 67,
+   "alt": "scale",
+   "effect": 3.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_loc_0.5",
+   "base": 57,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_loc_0.8",
+   "base": 57,
+   "alt": "loc",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_loc_1.2",
+   "base": 57,
+   "alt": "loc",
+   "effect": 1.2,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_scale_0.8",
+   "base": 57,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_scale_1.5",
+   "base": 57,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_scale_3",
+   "base": 57,
+   "alt": "scale",
+   "effect": 3.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_xcorr_0.6",
+   "base": 57,
+   "alt": "xcorr",
+   "effect": 0.6,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_xcorr_0.7",
+   "base": 57,
+   "alt": "xcorr",
+   "effect": 0.7,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c57_xcorr_0.8",
+   "base": 57,
+   "alt": "xcorr",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_loc_1",
+   "base": 102,
+   "alt": "loc",
+   "effect": 1.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_loc_1.5",
+   "base": 102,
+   "alt": "loc",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "tight"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_loc_2",
+   "base": 102,
+   "alt": "loc",
+   "effect": 2.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_scale_1",
+   "base": 102,
+   "alt": "scale",
+   "effect": 1.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_scale_2",
+   "base": 102,
+   "alt": "scale",
+   "effect": 2.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "tight"
+    ]
+   ]
+  },
+  {
+   "cell": "c102_scale_3",
+   "base": 102,
+   "alt": "scale",
+   "effect": 3.0,
+   "unit": "sd",
+   "group": "curve",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_loc_0.1",
+   "base": 43,
+   "alt": "loc",
+   "effect": 0.1,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_loc_0.2",
+   "base": 43,
+   "alt": "loc",
+   "effect": 0.2,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_loc_0.3",
+   "base": 43,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_scale_0.05",
+   "base": 43,
+   "alt": "scale",
+   "effect": 0.05,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_scale_0.1",
+   "base": 43,
+   "alt": "scale",
+   "effect": 0.1,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c43_scale_0.2",
+   "base": 43,
+   "alt": "scale",
+   "effect": 0.2,
+   "unit": "sd",
+   "group": "negdep",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c97_loc_0.15",
+   "base": 97,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c97_loc_0.3",
+   "base": 97,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c97_loc_0.5",
+   "base": 97,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c97_scale_0.8",
+   "base": 97,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c97_scale_1.5",
+   "base": 97,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_loc_0.15",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_loc_0.3",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_loc_0.5",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_scale_0.8",
+   "base": 77,
+   "alt": "scale",
+   "effect": 0.8,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_scale_1.5",
+   "base": 77,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_lociqr_0.15",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.15,
+   "unit": "iqr",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_lociqr_0.3",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.3,
+   "unit": "iqr",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c77_lociqr_0.5",
+   "base": 77,
+   "alt": "loc",
+   "effect": 0.5,
+   "unit": "iqr",
+   "group": "heavy",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "laplacian",
+     "base"
+    ],
+    [
+     "energy_q0.5",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "energy_q1.5",
+     "base"
+    ]
+   ]
+  },
+  {
+   "cell": "c31_loc_0.9",
+   "base": 31,
+   "alt": "loc",
+   "effect": 0.9,
+   "unit": "sd",
+   "group": "cap",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "tight"
+    ]
+   ]
+  },
+  {
+   "cell": "c31_scale_1.5",
+   "base": 31,
+   "alt": "scale",
+   "effect": 1.5,
+   "unit": "sd",
+   "group": "cap",
+   "kv": [
+    [
+     "gaussian",
+     "base"
+    ],
+    [
+     "energy_q1.0",
+     "base"
+    ],
+    [
+     "gaussian",
+     "tight"
+    ]
+   ]
+  }
+ ],
+ "calibration": "lexicographic (p asc, z desc), k=floor(.05*R_null)",
+ "effects": "location levels follow proposal where the pilot (oracle statistic only, seeds stage 39) was not flat or saturated; other levels chosen from the same pilot, before any method was run"
+}

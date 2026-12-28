@@ -1,0 +1,200 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\journal{Computational Statistics \& Data Analysis}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\MMD}{\mathrm{MMD}}
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Online Supplementary Material for ``Dependence-Aware Two-Sample Testing with Kernel MMD and Energy Distance: Pre-Test Diagnostics, Finite-Sample Bootstrap Corrections, and Empirical Validation on Multichannel EEG''}
+
+\author[inst1]{Ali Taghizadeh\corref{cor1}}
+\ead{alitaghi8305@gmail.com}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[inst1]{
+  organization={Department of Mathematics and Computer Science, Amirkabir University of Technology (Tehran Polytechnic)},
+  city={Tehran},
+  country={Iran}
+}
+
+\end{frontmatter}
+
+\noindent This supplement provides the complete ADEMP simulation parameter grid (Section~\ref{sec:supp_ademp}), Supplementary Figures~S1--S6 (Section~\ref{sec:supp_figs}), and a post-hoc empirical audit of the two-stage pre-test workflow (Section~\ref{sec:supp_twostage}) referenced in the main paper. All notation, calibration methods, and fixed tuning parameters match Sections~2--6 of the main text.
+
+% ==============================================================================
+\section{Complete ADEMP Simulation Design}
+\label{sec:supp_ademp}
+% ==============================================================================
+
+Table~\ref{tab:supp_ademp} summarizes the full Monte Carlo design organized under the ADEMP framework \citep{morris2019using}. All tuning rules for the amended adaptive bootstraps (\texttt{DWB-ad}, \texttt{RCBB-ad}), the two-sample self-normalized test (\texttt{2S-SS-SN}), and the pre-test diagnostic (\texttt{tr\_floor}) were fixed in prior pilot and calibration runs; all main-study results were generated on fresh random seeds.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the ADEMP Monte Carlo design across the null calibration, power, sensitivity, and runtime benchmarks.}
+\label{tab:supp_ademp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.20\linewidth}p{0.44\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Design block & Data-generating mechanisms and parameters & Sample sizes, kernels, and replicates \\
+\midrule
+DGP~1: Linear AR(1) and VAR(1) &
+  AR(1): $X_t = \rho X_{t-1} + \sqrt{1-\rho^2}\,\varepsilon_t$, $\rho \in \{0, 0.3, 0.6, 0.85, -0.5\}$, $d \in \{1, 5, 20\}$; non-diagonal VAR(1) with cross-lag coupling. &
+  $n \in \{100, 250, 500\}$, plus unequal $(200, 500)$ and $(500, 200)$; Gaussian and energy ($q=1.0$); $R=1{,}000$ (null), $B=499$. \\
+\addlinespace
+DGP~2: Unequal dependence &
+  Equal $\mathcal{N}(0, I_d)$ marginals with $(\rho_X, \rho_Y) \in \{(0, 0.7), (0.2, 0.85), (-0.5, 0.7)\}$. &
+  $n \in \{100, 250, 500\}$; Gaussian and energy ($q=1.0$); $R=1{,}000$. \\
+\addlinespace
+DGP~3: GARCH(1,1) &
+  Uncorrelated marginals with persistent volatility clustering, $(\alpha, \beta) \in \{(0.15, 0.80), (0.20, 0.75)\}$, $d \in \{1, 5\}$. &
+  $n \in \{100, 250, 500\}$; Gaussian and energy ($q=1.0$); $R=1{,}000$. \\
+\addlinespace
+DGP~4: Heavy-tailed AR(1) &
+  AR(1) with Student-$t_\nu$ innovations, $\nu \in \{2.5, 3, 5, \infty\}$, including regimes with $2q \ge \nu$ outside theoretical moment bounds. &
+  All five kernels: Gaussian, Laplacian, and energy $q \in \{0.5, 1.0, 1.5\}$; $R=1{,}000$ (null), $R=500$ (power). \\
+\addlinespace
+DGP~5: Synthetic oscillatory EEG &
+  Spatially mixed alpha-band (8--12\,Hz) oscillators plus $1/f$ background noise at 160\,Hz, $d \in \{8, 19\}$; short epochs (1.6--3.1\,s) and 25\,s sweep (160\,Hz vs.\ 40\,Hz). &
+  $n \in \{250, 500\}$ (main null) and $n \in \{1000, 4000\}$ (25\,s sweep); Gaussian and energy ($q=1.0$). \\
+\addlinespace
+Power and sensitivity grid &
+  171 alternative configurations covering location shifts, scale shifts, cross-correlation shifts, high-dimensional negative dependence ($d=20, \rho=-0.5$), heavy tails, bandwidth scaling ($0.5\times, 1\times, 2\times$ median heuristic), and block-cap sensitivity. &
+  $R=500$ with common random numbers matched to the null study; exact $(p, -z)$ tie-breaking for size-adjusted power \citep{davidson1998graphical,dominguez2000size}. \\
+\addlinespace
+Runtime benchmark &
+  End-to-end single-process, single-BLAS-thread timing (Intel Xeon 2.20\,GHz, OpenBLAS, float64) at $d=5$ and $d=19$ (EEG bridge). &
+  $n \in \{100, 250, 500, 1000, 4000\}$; median wall-clock time and local scaling exponent $\alpha$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+% ==============================================================================
+\section{Supplementary Figures}
+\label{sec:supp_figs}
+% ==============================================================================
+
+Figures~\ref{fig:supp_neff}--\ref{fig:supp_diag_cal} give further detail on the pre-test diagnostic, null calibration, power and the effect of segment duration reported in the main paper.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig01_neff_collapse.pdf}
+  \caption{Observed Type~I error of the six calibration methods plotted against $\log n_{\mathrm{eff}}$ across the null configurations. The comparison with the diagnostic concerns \texttt{Perm}: a scalar effective sample size orders its observed size only moderately well (Spearman correlation $-0.603$), whereas the \texttt{tr\_floor} prediction attains $0.967$. A single effective sample size does not capture how the effect of serial dependence on the null tail depends jointly on the long-run inflation ratio $\widehat{\Lambda}_{\mathrm{tr}}$ and the effective spectral degrees of freedom $\hat{\nu}_0$.}
+  \label{fig:supp_neff}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig02_pvalue_qq.pdf}
+  \caption{Null $p$-value Q--Q plots under representative dependence regimes ($R=1{,}000$). \texttt{2S-SS-SN} stays closest to the uniform reference line across regimes, and \texttt{DWB-ad} and \texttt{RCBB-ad} substantially correct the anti-conservative skew of \texttt{Perm} and \texttt{DWB-20}.}
+  \label{fig:supp_qq}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig03_heavytail_null.pdf}
+  \caption{Empirical null size at $\alpha=0.05$ under heavy-tailed AR(1) innovations ($\nu \in \{2.5, 3, 5, \infty\}$) for all five kernels (Gaussian, Laplacian, and energy $q \in \{0.5, 1.0, 1.5\}$). Shaded bands indicate Bradley's liberal interval $[0.025, 0.075]$ \citep{bradley1978robustness}. Null calibration remains stable down to $\nu=2.5$ even when $2q \ge \nu$, in contrast to the sharp power loss observed for unbounded energy kernels in Figure~6 of the main paper.}
+  \label{fig:supp_heavytail_null}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.90\linewidth,height=0.76\textheight,keepaspectratio]{figures/supp/supp_fig04_power_energy.pdf}
+  \caption{Size-adjusted power of the energy-distance tests ($q=1.0$) under location, scale, and cross-correlation alternatives ($R=500$, $B=499$), complementing Figure~4 of the main paper. Full-sample methods exhibit nearly indistinguishable size-adjusted power, whereas \texttt{2S-SS-SN} trades roughly ten percentage points of power for robustness and speed.}
+  \label{fig:supp_power_energy}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig05_eeg25_synth_null.pdf}
+  \caption{Exploratory 25\,s synthetic oscillatory EEG null sweep comparing full 160\,Hz sampling ($n=4000$) and anti-aliased 40\,Hz downsampling ($n=1000$). Extending the segment duration from 1.6--3.1\,s to 25\,s restores \texttt{2S-SS-SN} calibration to $0.058$--$0.065$ at both sampling rates and reduces \texttt{DWB-ad} rejection rates to $0.089$--$0.093$, whereas \texttt{Perm} remains severely inflated ($0.868$--$0.880$).}
+  \label{fig:supp_eeg_25s}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig06_gate1b_calibration.pdf}
+  \caption{Calibration of the \texttt{tr\_floor} diagnostic during the pilot experiments, motivating the Parzen positive-semidefinite lag window \citep{andrews1991heteroskedasticity}, the lag floor $M_f = \max(2\hat{m}, \lceil n^{1/3}\rceil)$ built on the correlogram rule of \citet{politis2001nonparametric}, and the finite-sample centering correction $\kappa = 1/\max(1 - W/n, 0.5)$ combined with the short-run Satterthwaite approximation \citep{satterthwaite1946approximate}.}
+  \label{fig:supp_diag_cal}
+\end{figure}
+
+\FloatBarrier
+
+% ==============================================================================
+\section{Post-Hoc Audit of the Two-Stage Pre-Test Workflow}
+\label{sec:supp_twostage}
+% ==============================================================================
+
+To assess whether selecting the test conditionally on \texttt{tr\_floor} introduces post-selection size distortion, we conducted a post-hoc audit on the saved per-replicate outputs of the null study (246 core configurations, $R=1{,}000$), the power study (132 matched configurations, $R=500$), and the EEG analysis (109 subjects). At the fixed threshold $\tau = 0.06$, each two-stage rule routes a replicate to \texttt{Perm} when $\hat{\alpha}_{\mathrm{pred}} \le \tau$ and otherwise applies the designated fallback (\texttt{DWB-ad}, \texttt{RCBB-ad}, or \texttt{2S-SS-SN}). Table~\ref{tab:supp_twostage} and Figure~\ref{fig:supp_twostage} summarize the results.
+
+\begin{table}[htbp]
+\centering
+\caption{Post-hoc null calibration audit of the two-stage workflow at $\tau = 0.06$ across the 246 core configurations ($R=1{,}000$). The rightmost two columns summarize paired size differences $\Delta = \text{size}(\text{two-stage}) - \text{size}(\text{fallback})$ over the 38 switching-regime configurations (where 5\%--95\% of replicates are routed to \texttt{Perm}).}
+\label{tab:supp_twostage}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Procedure & In band & Conservative & Size $>0.10$ & RMSE & Mean $\Delta$ (switch) & Max $\Delta$ (switch) \\
+\midrule
+\texttt{DWB-ad}      & 131/246 & 28 & 44 & 0.0688 & --- & --- \\
+\texttt{2Stage-DWB}  & 127/246 & 32 & 44 & 0.0697 & $+0.0035$ & $+0.0240$ \\
+\texttt{RCBB-ad}     & 141/246 & 24 & 44 & 0.0805 & --- & --- \\
+\texttt{2Stage-RCBB} & 137/246 & 28 & 44 & 0.0813 & $+0.0041$ & $+0.0200$ \\
+\texttt{2S-SS-SN}    & 194/246 &  0 & 21 & 0.0349 & --- & --- \\
+\texttt{2Stage-SN}   & 177/246 & 17 & 23 & 0.0387 & $+0.0028$ & $+0.0380$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three findings emerge. First, overall null RMSE is nearly unchanged relative to the always-on fallbacks ($0.0697$ vs.\ $0.0688$ for \texttt{DWB-ad}; $0.0387$ vs.\ $0.0349$ for \texttt{2S-SS-SN}), and threshold sensitivity across $\tau \in \{0.055, 0.060, 0.075, 0.100\}$ confirms that $\tau = 0.06$ limits worst-case pre-test inflation (which rises sharply to $+0.118$--$+0.137$ at $\tau = 0.10$). Second, in the 38 switching-regime configurations, mean inflation is small ($+0.0028$ to $+0.0041$); measurable inflation ($+0.012$ to $+0.038$) is concentrated in small-sample GARCH ($n=100, 250$), where zero linear autocorrelation allows 8\%--39\% of replicates to be routed to \texttt{Perm}. Third, the drop in in-band count for \texttt{2Stage-SN} ($194 \to 177$) is driven almost entirely by \emph{deflation} under negative autocorrelation ($\rho = -0.5$), where $\widehat{\Lambda}_{\mathrm{tr}} < 1$ yields $\hat{\alpha}_{\mathrm{pred}} \ll 0.06$ and routes all replicates to the over-conservative \texttt{Perm} test (collapsing raw power at $d=20, \rho=-0.5$ from $0.51$--$0.58$ to $0.01$--$0.04$). Conversely, in the 18 routed near-independent configurations ($\rho=0, d=5, n=250$), \texttt{2Stage-SN} recovers $+0.080$ mean raw power over always-on \texttt{2S-SS-SN} ($0.433$ vs.\ $0.354$, up to $+0.214$) while maintaining null size at $0.049$--$0.050$. On the EEG cohort, two-stage routing preserves calibration on smoothed surrogates ($0.026$--$0.050$ on 8 and 19 channels under \texttt{hp1}; $0.028$--$0.030$ under \texttt{hp0} with $0\%$ routed to \texttt{Perm}) and leaves eyes-open versus eyes-closed detection rates virtually unchanged. Because this audit was conducted post hoc and reuses the same sample for pre-testing and testing, it provides empirical support on the studied processes rather than a theoretical guarantee against pre-test bias.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.78\textheight,keepaspectratio]{figures/supp/supp_fig07_twostage_pretest_audit.pdf}
+  \caption{Post-hoc empirical audit of the two-stage pre-test workflow at $\tau = 0.06$. (a) Paired size difference $\Delta = \text{size}(\text{two-stage}) - \text{size}(\text{fallback})$ against the fraction of replicates routed to \texttt{Perm}; positive shifts in the shaded switching regime arise mainly in small-sample GARCH, while negative shifts at routing fraction $1.0$ reflect negative autocorrelation ($\rho=-0.5$). (b) Empirical size across all 246 core configurations. (c) Sensitivity of in-band share to $\tau \in \{0.055, 0.060, 0.075, 0.100\}$. (d) Mean fraction of replicates routed to \texttt{Perm} by DGP family.}
+  \label{fig:supp_twostage}
+\end{figure}
+
+\FloatBarrier
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

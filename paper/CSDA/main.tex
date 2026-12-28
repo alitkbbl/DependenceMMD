@@ -1,0 +1,770 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\journal{Computational Statistics \& Data Analysis}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\clip}{clip}
+\newcommand{\MMD}{\mathrm{MMD}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Hk}{\mathcal{H}_k}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Dependence-Aware Two-Sample Testing with Kernel MMD and Energy Distance: Pre-Test Diagnostics, Finite-Sample Bootstrap Corrections, and Empirical Validation on Multichannel EEG}
+
+\author[inst1]{Ali Taghizadeh\corref{cor1}}
+\ead{alitaghi8305@gmail.com}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[inst1]{
+  organization={Department of Mathematics and Computer Science, Amirkabir University of Technology (Tehran Polytechnic)},
+  city={Tehran},
+  country={Iran}
+}
+
+\begin{abstract}
+Kernel maximum mean discrepancy and energy distance are standard tools for comparing multivariate distributions, but their usual permutation calibration assumes exchangeability and can fail badly when observations are serially dependent. Dependence-robust alternatives exist, but guidance is scarce on when they are needed, how to tune them, and which to prefer. First, we propose a resampling-free diagnostic, built from lag autocovariances of the centered Gram matrix, that predicts the size of the permutation test before it is run; across simulated configurations it never labelled permutation safe when its size was severely inflated. A post-hoc empirical audit of the resulting two-stage workflow finds little average size distortion, with exceptions under small-sample volatility clustering and negative autocorrelation. Second, we show that combining a demeaning correction with longer blocks markedly improves the calibration of adaptive wild and block bootstraps, without visible loss of size-adjusted power relative to a fixed-bandwidth wild bootstrap. Third, simulations spanning diverse dependence structures and heavy tails show that a two-sample self-normalized test offers the most robust size control at low computational cost, whereas the corrected dependent wild bootstrap is considerably more powerful when both tests hold their level. Electroencephalography recordings from 109 subjects illustrate these trade-offs: dependence-aware calibration substantially reduces, although it does not eliminate, rejections between segments of the same resting state, while eyes-open and eyes-closed conditions are still distinguished in most subjects. No method is uniformly reliable, and short oscillatory segments and small-sample volatility clustering remain difficult. The findings yield a practical testing workflow.
+\end{abstract}
+
+\begin{keyword}
+Maximum mean discrepancy \sep Energy distance \sep Dependent wild bootstrap \sep Block bootstrap \sep Self-normalization \sep Diagnostics \sep Electroencephalography
+\MSC[2020] 62G10 \sep 62G09 \sep 62M10 \sep 62H15
+\end{keyword}
+
+\end{frontmatter}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+Deciding whether two multivariate samples $X = \{X_1, \dots, X_{n_x}\}$ and $Y = \{Y_1, \dots, Y_{n_y}\}$ in $\R^d$ share the same marginal distribution, that is, testing
+\begin{equation}
+  H_0 : P = Q \quad \text{versus} \quad H_1 : P \neq Q,
+  \label{eq:hypothesis}
+\end{equation}
+is a recurring task in computational statistics, neuroscience, econometrics and machine learning. Two closely related nonparametric approaches are widely used for this purpose: the maximum mean discrepancy (MMD) in reproducing kernel Hilbert spaces (RKHS; \citealp{gretton2012kernel}) and the energy distance \citep{szekely2004testing,szekely2013energy}. \citet{sejdinovic2013equivalence} showed that the two are equivalent, in the sense that the generalized energy distance is a squared MMD induced by a distance kernel of negative type. Under $H_0$, both lead to degenerate two-sample $V$- or $U$-statistics whose limiting distributions are weighted sums of chi-squared variables with weights that depend on the unknown law $P$. In practice, critical values are therefore usually obtained by random permutation \citep{gretton2012kernel}.
+
+This convenient device breaks down when the observations within each sample form a serially dependent time series, as is the case for electroencephalography (EEG) recordings, financial returns or Markov chain Monte Carlo output. Exchangeability no longer holds, and random permutation destroys the autocorrelation that inflates the variance of the difference $\hat{\mu}_X - \hat{\mu}_Y$ between the empirical mean embeddings. The resulting test can reject a true null hypothesis far more often than its nominal level suggests \citep{chwialkowski2014wild}. Three families of remedies have been developed for weakly dependent data: the dependent wild bootstrap (DWB; \citealp{shao2010dwb,leucht2013dependent,chwialkowski2014wild}); block bootstraps for Hilbert-space-valued data \citep{kunsch1989jackknife,politis1992circular,politis1994stationary,dehling2015bootstrap}; and resampling-free sample-splitting self-normalization (SS-SN; \citealp{ghoshal2026resampling}), which builds on the self-normalization ideas of \citet{lobato2001testing} and \citet{shao2010self}.
+
+These methods rest on a solid asymptotic theory, but three practical questions remain largely open.
+\begin{enumerate}
+  \item \emph{Is a correction needed at all?} Before running a test, an analyst has no quick way of judging whether the serial dependence in a given data set is mild enough for ordinary permutation, or how strongly a particular kernel transmits that dependence to the test statistic.
+  \item \emph{How should the bootstrap be tuned in finite samples?} A wild bootstrap with a fixed bandwidth such as $l_n = 20$ \citep{chwialkowski2014wild} can still over-reject under strong persistence, and even for small independent samples. Block lengths taken directly from automatic selectors \citep{politis2004automatic,patton2009correction} may remain anti-conservative, both because of the bias introduced by demeaning and because the selected blocks are too short for this problem.
+  \item \emph{Which method should be preferred?} To our knowledge, resampling-based tests and a two-sample version of SS-SN have not been compared side by side in terms of size, power and computing time, across bounded and unbounded kernels and under linear, volatility-clustered, heavy-tailed, unequal-dependence and real EEG conditions.
+\end{enumerate}
+
+The present paper addresses these questions, and its contributions are as follows.
+\begin{itemize}
+  \item We propose \texttt{tr\_floor}, a closed-form pre-test diagnostic computed from lag autocovariances of the centered Gram matrix. It predicts the rejection rate of the permutation test under $H_0$ without any resampling, and in our null study it produced no false-safe classification of a configuration. A post-hoc empirical audit examines the two-stage procedure built on it.
+  \item We give the null limit of the two-sample self-normalized statistic and prove the consistency of the dependence inflation index underlying the diagnostic, under standard weak-dependence conditions.
+  \item We examine two finite-sample amendments to adaptive dependent bootstraps, a variance correction for demeaning and an enlargement of the selected block length. Experiments on fresh random seeds show that they are effective mainly in combination.
+  \item In a simulation study organized according to the ADEMP framework \citep{morris2019using}, we map the trade-off between size control, power and runtime. Among reasonably calibrated methods, the choice essentially reduces to a self-normalized test when robustness and speed matter most and a corrected bootstrap when power matters most. We also report where the methods fail.
+  \item We study all 109 subjects of the PhysioNet EEG Motor Movement/Imagery data \citep{schalk2004bci2000,goldberger2000physiobank}. The analysis reveals a pitfall in building surrogate null data by phase randomization \citep{prichard1994generating}, documents the role of high-pass filtering and within-recording nonstationarity, and examines the effects of channel selection, sampling rate and segment length.
+\end{itemize}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:methods} sets out the common MMD and energy-distance framework and the calibration methods. Section~\ref{sec:diagnostic} introduces the pre-test diagnostic and states two asymptotic properties, proved in \ref{app:proofs}. Sections~\ref{sec:sim} and~\ref{sec:eeg} present the simulation study and the EEG analysis. Section~\ref{sec:guidelines} turns the findings into practical recommendations, and Section~\ref{sec:discussion} concludes with limitations and directions for future work.
+
+% ==============================================================================
+\section{Framework and dependence-aware calibration methods}
+\label{sec:methods}
+% ==============================================================================
+
+\subsection{RKHS representation of MMD and energy distance}
+
+Let $\{X_t\}_{t=1}^{n_x}$ and $\{Y_t\}_{t=1}^{n_y}$ be two mutually independent, strictly stationary and weakly dependent $\R^d$-valued time series with marginal distributions $P$ and $Q$. Write $n_{\mathrm{tot}} = n_x + n_y$, $\hat{\rho}_x = n_x/n_{\mathrm{tot}}$ and $\hat{\rho}_y = n_y/n_{\mathrm{tot}}$, with limits $\rho_x$ and $\rho_y$. In the numerical sections, $n$ denotes the length of each series when $n_x = n_y = n$. Let $k: \R^d \times \R^d \to \R$ be a symmetric positive-definite characteristic kernel with RKHS $\Hk$ and feature map $\phi(z) = k(\cdot, z)$. The results of \citet[Theorem~22 and Example~15]{sejdinovic2013equivalence} imply that both the kernel MMD and, up to a constant factor, the generalized energy distance with exponent $q \in (0,2)$ can be expressed through the biased $V$-statistic
+\begingroup
+\medmuskip=2mu
+\thickmuskip=3mu
+\begin{equation}
+  \widehat{\MMD}_b^2 = \|\hat{\mu}_X - \hat{\mu}_Y\|_{\Hk}^2
+  = \frac{1}{n_x^2}\!\sum_{i,j=1}^{n_x}\! k(X_i, X_j)
+  + \frac{1}{n_y^2}\!\sum_{i,j=1}^{n_y}\! k(Y_i, Y_j)
+  - \frac{2}{n_x n_y}\!\sum_{i=1}^{n_x}\sum_{j=1}^{n_y}\! k(X_i, Y_j).
+  \label{eq:mmd_vstat}
+\end{equation}
+\endgroup
+For the energy distance we take $k_q(z, z') = \frac{1}{2}(\|z\|^q + \|z'\|^q - \|z - z'\|^q)$, or equivalently $-\frac{1}{2}\|z-z'\|^q$, since the additive terms cancel in~\eqref{eq:mmd_vstat} and in centered Gram matrices. We consider five kernels: the Gaussian kernel $k_{\mathrm{G}}(z,z') = \exp(-\|z-z'\|^2 / (2\sigma^2))$ and the Laplacian kernel $k_{\mathrm{L}}(z,z') = \exp(-\|z-z'\| / \sigma)$, both with the pooled median-heuristic bandwidth $\sigma$, and the unbounded energy kernels $k_q$ with $q \in \{0.5, 1.0, 1.5\}$, where $q=1$ gives the classical Euclidean energy distance \citep{szekely2013energy}.
+
+Let $\tilde{\phi}(z) = \phi(z) - \mu_P$ be the centered feature map and $\tilde{k}_P(z,z') = \langle \tilde{\phi}(z), \tilde{\phi}(z') \rangle_{\Hk}$ the centered kernel. Under $H_0$ and standard weak-dependence conditions, such as $\tau$-weak dependence \citep{leucht2012degenerate}, $L_1$ near-epoch dependence \citep{dehling2015bootstrap} or $\alpha$-mixing \citep{ghoshal2026resampling}, a Hilbert-space central limit theorem yields
+\begin{equation}
+  \hat{\rho}_x \hat{\rho}_y \, n_{\mathrm{tot}} \, \widehat{\MMD}_b^2(X, Y) \xrightarrow{d}
+  \|\sqrt{\rho_y}\, G_X - \sqrt{\rho_x}\, G_Y\|_{\Hk}^2
+  \stackrel{d}{=} \sum_{r=1}^{\infty} \lambda_r^{(\mathrm{LR})} Z_r^2,
+  \label{eq:asymp_null}
+\end{equation}
+where $G_X \sim \mathcal{N}_{\Hk}(0, V_X)$ and $G_Y \sim \mathcal{N}_{\Hk}(0, V_Y)$ are independent Gaussian elements, $Z_r \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,1)$, and $\{\lambda_r^{(\mathrm{LR})}\}$ are the eigenvalues of the pooled long-run covariance operator $V_{\mathrm{pool}} = \rho_y V_X + \rho_x V_Y$. Here
+\begin{equation}
+  V_X = \Sigma_{0,X} + \sum_{h=1}^{\infty}\!\left(\Gamma_X(h) + \Gamma_X(h)^*\right),
+  \qquad \Gamma_X(h) = \E[\tilde{\phi}(X_0) \otimes \tilde{\phi}(X_h)],
+  \label{eq:lrv_op}
+\end{equation}
+with short-run operator $\Sigma_{0,X} = \Gamma_X(0)$, and $V_Y$ is defined analogously. Naive permutation in effect calibrates the statistic against the short-run operators alone and ignores the lagged terms $\Gamma(h) + \Gamma(h)^*$, $h \ge 1$. This is the source of its failure under dependence.
+
+\subsection{Calibration methods and finite-sample amendments}
+
+We compare six calibration methods. All are based on the same kernel (or distance) matrix $K$, and the resampling methods use $B = 499$ replicates. Their specifications, fixed before the main experiments, are summarized in Table~\ref{tab:methods}.
+
+\begin{enumerate}
+  \item \emph{Naive permutation} (\texttt{Perm}). The standard pooled-sample permutation test \citep{gretton2012kernel}, included as the baseline designed for independent data.
+
+  \item \emph{Fixed-bandwidth DWB} (\texttt{DWB-20}). The wild bootstrap of \citet{chwialkowski2014wild}, with empirically centered first-order autoregressive multiplier processes $\tilde{W}^{(x)}$ and $\tilde{W}^{(y)}$, correlation decay $\exp(-|s-t|/l_n)$ and the fixed value $l_n = 20$.
+
+  \item \emph{Amended adaptive DWB} (\texttt{DWB-ad}). A DWB with data-driven block lengths $(\hat{b}_X, \hat{b}_Y)$ chosen by an extension of the flat-top spectral selector of \citet{politis2004automatic}, with the correction of \citet{patton2009correction} (PPW), and capped at $b_{\max} = \lceil \min(3\sqrt{n}, n/3) \rceil$. The extension, which we call PPW-$X^2$, applies the selector to every coordinate $X_{t,j}$, $j=1,\dots,d$, and to its square $X_{t,j}^2$, and retains the largest of the resulting block lengths, so that both linear dependence and volatility clustering are taken into account.
+
+  Calibration experiments exposed two finite-sample shortcomings of the unamended adaptive bootstraps, which compound each other. First, centering the Gram matrix or the bootstrap weights empirically over a dependence window of effective width $W$ shrinks the bootstrap variance by a factor of about $1 - W/n$. Second, block lengths that are optimal in mean squared error for a scalar mean tend to be too short to reproduce the tail of a degenerate $V$-statistic. We therefore apply two fixed amendments,
+  \begin{equation}
+    \tilde{b} = \begin{cases} 1, & \text{if } \hat{b} = 1, \\ \min(c\,\hat{b},\, b_{\max}), & \text{if } \hat{b} > 1, \end{cases}
+    \qquad c = 3,
+    \qquad T_{\mathrm{cal}}^\star = \kappa \, T^\star,
+    \qquad \kappa = \frac{1}{1 - W/n},
+    \label{eq:amendments}
+  \end{equation}
+  where $T^\star$ is a bootstrap replicate and $W$ is the effective dependence-window width of the multiplier or block scheme, bounded away from $n$ for numerical stability. Keeping $\tilde{b}=1$ whenever $\hat{b}=1$ avoids unnecessary inflation when the data show no dependence.
+
+  \item \emph{Amended recentered circular block bootstrap} (\texttt{RCBB-ad}). Building on \citet[Eq.~25]{dehling2015bootstrap} and circular block resampling \citep{politis1992circular}, we draw blocks of length $\tilde{b}_X$ and $\tilde{b}_Y$ independently within $X$ and $Y$ and form recentered, normalized resampling-frequency vectors $w_X^\star \in \R^{n_x}$ and $w_Y^\star \in \R^{n_y}$, each summing to zero. Each replicate is then obtained by matrix multiplication, without recomputing the kernel:
+  \begin{equation}
+    T^\star = (w_X^\star)^\top K_{XX} w_X^\star + (w_Y^\star)^\top K_{YY} w_Y^\star - 2 (w_X^\star)^\top K_{XY} w_Y^\star.
+    \label{eq:rcbb}
+  \end{equation}
+  The block-length selector and the amendments~\eqref{eq:amendments} are the same as for \texttt{DWB-ad}.
+
+  \item \emph{Two-sample sample-splitting self-normalization} (\texttt{2S-SS-SN}). We adapt the one-sample RKHS self-normalization of \citet{ghoshal2026resampling} to the independent two-sample problem~\eqref{eq:hypothesis}. Each series is split in time order into a training prefix, containing a fraction $\eta = 0.35$ of the observations, and an evaluation suffix, separated by a guard gap equal to the circular-block length estimate $\hat{b}_{\mathrm{CB}}$ \citep{politis2004automatic}, capped at $b_{\max}$, to limit dependence across the boundary. The witness direction $\hat{\delta}_1 = \hat{\mu}_{X^{(1)}} - \hat{\mu}_{Y^{(1)}}$ is estimated on the prefixes $(X^{(1)}, Y^{(1)})$, and the held-out observations in $(X^{(2)}, Y^{(2)})$ are projected onto it, giving the univariate series $Z_t^{(X)} = \langle \hat{\delta}_1, \phi(X_t^{(2)}) \rangle_{\Hk}$ and $Z_t^{(Y)} = \langle \hat{\delta}_1, \phi(Y_t^{(2)}) \rangle_{\Hk}$. Both partial-sum processes are placed on a common time scale $r \in [0,1]$, namely $\bar{Z}_X(r) = m_x^{-1}\sum_{t \le \lfloor r m_x \rfloor} Z_t^{(X)}$ with $m_x$ the length of the evaluation suffix, and analogously for $Y$. Unequal sample sizes are thereby accommodated directly through $\tilde{D}(r) = \bar{Z}_X(r) - \bar{Z}_Y(r)$. The statistic
+  \begin{equation}
+    U_n = \frac{\tilde{D}(1)}{\left(\int_0^1 \left[\tilde{D}(r) - r \tilde{D}(1)\right]^2 dr\right)^{1/2}}
+    \label{eq:sn}
+  \end{equation}
+  is compared with the upper quantile of its pivotal limit, $B(1) / (\int_0^1 [B(r) - r B(1)]^2 dr)^{1/2}$, where $B$ is a standard Brownian motion \citep{lobato2001testing,shao2010self,ghoshal2026resampling}. No resampling is required. Proposition~\ref{prop:sn} in Section~\ref{sec:properties} states conditions under which this limit holds for the two-sample statistic.
+
+  \item \emph{Long-run Satterthwaite test} (\texttt{LR-Sat}). A resampling-free parametric benchmark that matches two moments of a gamma (Satterthwaite) approximation, using lag-window estimates of $\tr(V_{\mathrm{pool}})$ and $\tr(V_{\mathrm{pool}}^2)$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{The six calibration methods and the \texttt{tr\_floor} pre-test diagnostic. All resampling methods use $B=499$ replicates.}
+\label{tab:methods}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}l@{}}
+\toprule
+Method & Mechanism & Fixed tuning & Complexity \\
+\midrule
+\texttt{Perm} & Pooled random permutation & $B=499$ & $O(B n^2)$ \\
+\texttt{DWB-20} & Dependent wild bootstrap & $l_n = 20$ & $O(B n^2)$ \\
+\texttt{DWB-ad} & Amended adaptive DWB & PPW-$X^2$ selector, $c=3$ if $\hat{b}>1$, $\kappa$ & $O(B n^2)$ \\
+\texttt{RCBB-ad} & Amended recentered circular block bootstrap & PPW-$X^2$ selector, $c=3$ if $\hat{b}>1$, $\kappa$ & $O(B n^2)$ \\
+\texttt{2S-SS-SN} & Two-sample self-normalization & $\eta=0.35$, gap $\hat{b}_{\mathrm{CB}}$, common time grid & $O(n^2)$ \\
+\texttt{LR-Sat} & Long-run Satterthwaite approximation & Parzen-window trace estimates & $O(M n^2)$--$O(n^3)$ \\
+\texttt{tr\_floor} & Pre-test diagnostic & Parzen window with $L=2M_f$, where $M_f=\max(2\hat{m},\lceil n^{1/3}\rceil)$; correction $\kappa$ & $O(n^2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Pre-test diagnostic and asymptotic properties}
+\label{sec:diagnostic}
+% ==============================================================================
+
+\subsection{A diagnostic for dependence inflation}
+
+The diagnostic rests on a simple identity: the trace of the lag-$h$ autocovariance operator in the RKHS equals the expected centered kernel at lag $h$,
+\begin{equation}
+  R_k^{(X)}(h) := \tr\!\left(\Gamma_X(h)\right) = \E\!\left[\langle \tilde{\phi}(X_0), \tilde{\phi}(X_h) \rangle_{\Hk}\right] = \E\!\left[\tilde{k}_P(X_0, X_h)\right].
+  \label{eq:rkhs_acf}
+\end{equation}
+Let $\tilde{K}_X = H_{n_x} K_X H_{n_x}$ be the empirically centered Gram matrix, where $H_m = I_m - \frac{1}{m}\mathbf{1}_m \mathbf{1}_m^\top$. The empirical version of~\eqref{eq:rkhs_acf} is then an average along the $h$th superdiagonal,
+\begin{equation}
+  \hat{R}_k^{(X)}(h) = \frac{1}{n_x} \sum_{t=1}^{n_x - h} (\tilde{K}_X)_{t, t+h}, \qquad h = 0, 1, \dots, L_x,
+  \label{eq:emp_rkhs_acf}
+\end{equation}
+which costs only $O(n_x)$ operations per lag once $\tilde{K}_X$ is available.
+
+Pilot experiments guided two design choices. A flat-top truncation at $M = 2\hat{m}$ without a lower bound could miss mild persistence and wrongly declare permutation safe, whereas an unrestricted estimate of the Hilbert--Schmidt quantity $\tr(V_{\mathrm{pool}}^2)$ added considerable variance without improving the predictions. The diagnostic, which we call \texttt{tr\_floor}, is therefore defined by the following three steps.
+\begin{enumerate}
+  \item Determine $\hat{m}_x$ by applying the correlogram rule of Politis to $\hat{\rho}_k^{(X)}(h) = \hat{R}_k^{(X)}(h)/\hat{R}_k^{(X)}(0)$ \citep{politis2001nonparametric} (threshold constant $2$, as in \citealp{politis2004automatic}, with a maximal candidate lag), and impose the lag floor $M_{f,x} = \max(2\hat{m}_x, \lceil n_x^{1/3} \rceil)$. With the positive-semidefinite Parzen window $w_{\mathrm{P}}$ \citep{andrews1991heteroskedasticity} and bandwidth $L_x = 2 M_{f,x}$, compute
+  \begin{equation}
+    \widehat{\tr}(V_X) = \max\!\left\{ \kappa_X \left[\hat{R}_k^{(X)}(0) + 2\sum_{h=1}^{L_x} w_{\mathrm{P}}(h/L_x)\,\hat{R}_k^{(X)}(h)\right],\; 0.05\, \hat{R}_k^{(X)}(0)\right\},
+    \label{eq:tr_floor_lrv}
+  \end{equation}
+  where $\kappa_X = 1/\max(1 - W_{\mathrm{P},x}/n_x,\, 0.5)$, with $W_{\mathrm{P},x} = \sum_{|h| \le L_x} w_{\mathrm{P}}(h/L_x)$, corrects the finite-sample centering bias and is never larger than $2$. The lower bound $0.05\, \hat{R}_k^{(X)}(0)$, a trace floor, prevents a very small or vanishing long-run estimate. The quantities for $Y$ are obtained in the same way.
+  \item Form the pooled trace dependence inflation index
+  \begin{equation}
+    \widehat{\Lambda}_{\mathrm{tr}} = \frac{\hat{\rho}_y\,\widehat{\tr}(V_X) + \hat{\rho}_x\,\widehat{\tr}(V_Y)}{\hat{\rho}_y\,\hat{R}_k^{(X)}(0) + \hat{\rho}_x\,\hat{R}_k^{(Y)}(0)}.
+    \label{eq:lambda_tr}
+  \end{equation}
+  \item Approximate the short-run null distribution by a scaled chi-squared variable \citep{satterthwaite1946approximate}. Let $\tilde{K}$ be the pooled Gram matrix, centered within each series, and give observation $i$ the weight $a_i = \hat{\rho}_y/n_x$ if it belongs to $X$ and $a_i = \hat{\rho}_x/n_y$ if it belongs to $Y$. The first two moments are estimated by
+  \begin{equation}
+    \hat{t}_1 = \sum_{i} a_i \tilde{K}_{ii},
+    \qquad
+    \hat{t}_2 = \sum_{i,j} a_i a_j \tilde{K}_{ij}^2 - \sum_{i} a_i^2 \tilde{K}_{ii}^2 ,
+    \label{eq:moments}
+  \end{equation}
+  where subtracting the diagonal terms is a U-statistic-type correction of the upward bias in the second moment, and $\hat{t}_1$ equals the denominator of~\eqref{eq:lambda_tr}. Set
+  \begin{equation}
+    \hat{\nu}_0 = \min\!\left\{ \max\!\left( \hat{t}_1^{\,2}/\hat{t}_2,\, 1 \right),\, n_{\mathrm{tot}} - 2 \right\},
+    \qquad
+    c_0 = \hat{t}_1/\hat{\nu}_0 ,
+    \label{eq:nu0}
+  \end{equation}
+  taking $\hat{\nu}_0 = n_{\mathrm{tot}}-2$ if $\hat{t}_2 \le 0$. The predicted Type~I error rate of the permutation test is then
+  \begin{equation}
+    \hat{\alpha}_{\mathrm{pred}} = \Prob\!\left(\widehat{\Lambda}_{\mathrm{tr}}\, c_0 \chi^2_{\hat{\nu}_0} > q_{1-\alpha}(c_0 \chi^2_{\hat{\nu}_0})\right),
+    \label{eq:alpha_pred}
+  \end{equation}
+  where $q_{1-\alpha}(\cdot)$ denotes the $(1-\alpha)$-quantile.
+\end{enumerate}
+
+The index $\widehat{\Lambda}_{\mathrm{tr}}$ measures how much serial dependence inflates the variability of the statistic, but the effect of that inflation on the rejection rate also depends on the effective number of spectral degrees of freedom $\hat{\nu}_0$, which changes considerably with the dimension and the kernel. Because $\hat{\alpha}_{\mathrm{pred}}$ combines both, it is more informative than a scalar effective sample size. For practical triage at the nominal level $\alpha = 0.05$, we label a data set \emph{safe} if $\hat{\alpha}_{\mathrm{pred}} \le 0.06$, \emph{caution} if $0.06 < \hat{\alpha}_{\mathrm{pred}} \le 0.10$, and \emph{unsafe} if $\hat{\alpha}_{\mathrm{pred}} > 0.10$. We call a decision \emph{false-safe} when a configuration is labelled safe although the observed size of the permutation test exceeds $0.10$. Section~\ref{sec:sim_null} and Figure~\ref{fig:trfloor} assess this rule.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig01_trfloor_predicted_vs_observed.pdf}
+  \caption{Type~I error of the permutation test as predicted by \texttt{tr\_floor} against the observed rejection rate in the null study ($R=1{,}000$ replicates per configuration). The Spearman correlation is $0.967$ and the root mean squared error (RMSE) is $0.0821$; no false-safe decision occurred.}
+  \label{fig:trfloor}
+\end{figure}
+
+\subsection{Two asymptotic properties}
+\label{sec:properties}
+
+We now give two large-sample results, one for the self-normalized test and one for the inflation index. Both are proved in \ref{app:proofs}.
+
+\begin{assumption}[Invariance principle]
+\label{ass:fclt}
+For $Z \in \{X, Y\}$, the series is strictly stationary with $\E[k(Z_1,Z_1)] < \infty$, and the partial-sum process
+\[
+  S_Z(s) = n_z^{-1/2} \sum_{t \le \lfloor s n_z \rfloor} \{\phi(Z_t) - \mu_Z\}, \qquad s \in [0,1],
+\]
+converges weakly in $D_{\Hk}[0,1]$ to an $\Hk$-valued Brownian motion $W_Z$ with covariance operator $V_Z$ as in~\eqref{eq:lrv_op}, where $n_z$ is the length of the series and $\mu_Z$ its mean embedding.
+\end{assumption}
+
+This is the condition used by \citet[Assumption~1]{ghoshal2026resampling}. Their Proposition~1 shows that it holds for stationary strongly mixing sequences with mixing coefficients $\alpha(m)$ if, for some $\delta>0$, $\E|k(Z_1,Z_1)|^{1+\delta/2}<\infty$ and $\sum_{m \ge 1} \alpha(m)^{\delta/(2+\delta)} < \infty$.
+
+\begin{proposition}[Null limit of the two-sample self-normalized statistic]
+\label{prop:sn}
+Let the two series be independent and satisfy Assumption~\ref{ass:fclt}, and let $n_x, n_y \to \infty$ with $n_x/n_{\mathrm{tot}} \to \rho_x \in (0,1)$. Let $\eta \in (0,1)$ be fixed, and let the (possibly data-dependent) guard gaps $g_x$ and $g_y$ satisfy $g_x/n_x \to 0$ and $g_y/n_y \to 0$ in probability. Assume that $V = V_X + (\rho_x/\rho_y) V_Y \neq 0$. Then, under $H_0: P = Q$,
+\[
+  U_n \xrightarrow{d} U = \frac{B(1)}{\left(\int_0^1 \{B(r) - r B(1)\}^2 \, dr\right)^{1/2}},
+\]
+where $B$ is a standard Brownian motion. Hence the test that rejects when $U_n$ exceeds the upper $\alpha$-quantile of $U$ has asymptotic size $\alpha$.
+\end{proposition}
+
+The limit is the one obtained by \citet{ghoshal2026resampling} for their one-sample statistic. It remains valid when the sample sizes differ and when the two series have different dependence structures. In our implementation each gap is $\hat{b}_{\mathrm{CB}}$ capped at $b_{\max} = \lceil \min(3\sqrt{n_z}, n_z/3) \rceil$, so that $g_z/n_z \to 0$ holds deterministically.
+
+For the second result, consider one series, omit the sample index, and write $\psi_t = \phi(Z_t) - \mu_Z$, $R(h) = \E\langle \psi_0, \psi_h \rangle_{\Hk}$ and $\zeta_t(h) = \langle \psi_t, \psi_{t+h} \rangle_{\Hk}$.
+
+\begin{assumption}[Moments, dependence and bandwidth]
+\label{ass:hac}
+(i) The series is strictly stationary, $\E[k(Z_1,Z_1)^2] < \infty$, $R(0) > 0$ and $\sum_{h \ge 0} |R(h)| < \infty$. (ii) $\sup_{h \ge 0} \sum_{j \in \mathbb{Z}} |\Cov\{\zeta_0(h), \zeta_j(h)\}| < \infty$. (iii) With probability tending to one, the bandwidth $L_n$ lies in $[l_n, u_n]$, where $l_n$ and $u_n$ are deterministic, $l_n \to \infty$ and $u_n/\sqrt{n} \to 0$.
+\end{assumption}
+
+Part~(ii) is a Hilbert-space counterpart of the summability conditions on autocovariances and fourth-order cumulants used for long-run variance estimation \citep{andrews1991heteroskedasticity}. In part~(iii), the lag floor ensures that $L_n \to \infty$, while the upper bound requires that the correlogram rule does not select lags of order $\sqrt{n}$ or larger.
+
+\begin{proposition}[Consistency of the inflation index]
+\label{prop:trace}
+Suppose that each of the two series satisfies Assumption~\ref{ass:hac}, that $n_x/n_{\mathrm{tot}} \to \rho_x \in (0,1)$, and that $\tr(V_Z) \ge 0.05\,\tr(\Sigma_{0,Z})$ for $Z \in \{X,Y\}$, so that the trace floor does not alter the limit. Then, for $Z \in \{X,Y\}$,
+\[
+  \frac{\widehat{\tr}(V_Z)}{\hat{R}_k^{(Z)}(0)} \xrightarrow{p} \frac{\tr(V_Z)}{\tr(\Sigma_{0,Z})},
+  \qquad
+  \widehat{\Lambda}_{\mathrm{tr}} \xrightarrow{p} \Lambda = \frac{\rho_y \tr(V_X) + \rho_x \tr(V_Y)}{\rho_y \tr(\Sigma_{0,X}) + \rho_x \tr(\Sigma_{0,Y})}.
+\]
+If the observations within each series are independent, then $\Lambda = 1$, $\hat{\nu}_0 \xrightarrow{p} \nu_0 = \tr(\Sigma_w)^2/\tr(\Sigma_w^2)$ with $\Sigma_w = \rho_y \Sigma_{0,X} + \rho_x \Sigma_{0,Y}$, and $\hat{\alpha}_{\mathrm{pred}} \xrightarrow{p} \alpha$.
+\end{proposition}
+
+The scope of these results is limited. Under dependence, $\hat{\alpha}_{\mathrm{pred}}$ rests on a two-moment approximation, and its limit need not equal the true asymptotic size of the permutation test, which depends on the whole spectrum in~\eqref{eq:asymp_null}. Neither proposition covers the amended bootstraps or the two-stage procedure, and neither justifies the constants $c=3$ and $\eta=0.35$, which were chosen empirically.
+
+% ==============================================================================
+\section{Monte Carlo study}
+\label{sec:sim}
+% ==============================================================================
+
+\subsection{Design}
+\label{sec:ademp}
+
+The study follows the ADEMP structure of \citet{morris2019using}. Tuning choices were fixed in pilot and calibration experiments, and all results reported below come from a main study run with fresh random seeds.
+
+\paragraph{Aims}
+The aims are (i) to validate \texttt{tr\_floor} across different dependence regimes; (ii) to compare the null calibration of the six methods and check whether the amendments $(\kappa, c=3)$ remain effective on new seeds; (iii) to assess raw and size-adjusted power, the effect of heavy tails and the sensitivity to bandwidth and block-length cap; and (iv) to measure how runtime scales and to identify the methods that are efficient with respect to size, power and runtime jointly.
+
+\paragraph{Data-generating mechanisms}
+Under $H_0$, both samples have the same marginal distribution in every design.
+\begin{itemize}
+  \item \emph{DGP~1, linear autoregression.} $X_t = \rho X_{t-1} + \sqrt{1-\rho^2}\,\varepsilon_t$ with $\rho \in \{0, 0.3, 0.6, 0.85, -0.5\}$ and $d \in \{1, 5, 20\}$, supplemented by a non-diagonal VAR(1) model.
+  \item \emph{DGP~2, equal marginals with unequal dependence.} Autoregressive series $X$ and $Y$ with common $\mathcal{N}(0, I_d)$ marginals and $(\rho_X, \rho_Y) \in \{(0, 0.7), (0.2, 0.85), (-0.5, 0.7)\}$.
+  \item \emph{DGP~3, GARCH(1,1).} No linear autocorrelation but persistent volatility clustering, with $(\alpha, \beta) \in \{(0.15, 0.80), (0.20, 0.75)\}$ and $d \in \{1, 5\}$.
+  \item \emph{DGP~4, heavy-tailed autoregression.} AR(1) series with Student-$t_\nu$ innovations, $\nu \in \{2.5, 3, 5, \infty\}$, analyzed with all five kernels. Some of these settings, with $2q \ge \nu$, lie outside the moment conditions of the theory for energy kernels.
+  \item \emph{DGP~5, synthetic oscillatory EEG.} Spatially mixed alpha-band (8--12\,Hz) oscillators with $1/f$ noise, sampled at 160\,Hz, with $d \in \{8, 19\}$.
+\end{itemize}
+Sample sizes are $n_x = n_y \in \{100, 250, 500\}$, together with the unequal designs $(200, 500)$ and $(500, 200)$, giving 300 null configurations in total.
+
+\paragraph{Estimands and methods}
+The estimand is the probability that each test described in Section~\ref{sec:methods} rejects $H_0$ at level $\alpha = 0.05$, under the null and under location, scale and cross-correlation alternatives.
+
+\paragraph{Performance measures}
+Null calibration is assessed with $R=1{,}000$ replicates per configuration, for a Monte Carlo standard error of $0.0069$ at level $0.05$. We call a configuration \emph{in band} if its empirical size lies in Bradley's liberal interval $[0.025, 0.075]$ \citep{bradley1978robustness}, and we also report the RMSE of the empirical size around $0.05$. Power is estimated with $R=500$ replicates, using common random numbers shared with the null study. For size-adjusted power \citep{davidson1998graphical,dominguez2000size}, ties at the smallest attainable $p$-value, $1/500$, are resolved by ordering on the pair $(p, -z)$, where $z = (T - \overline{T^\star}) / \mathrm{sd}(T^\star)$. Runtime is measured as described in Section~\ref{sec:sim_runtime}. All methods were implemented in Python; AI-assisted tools were used in developing the analysis scripts, as described in the declaration at the end of the paper.
+
+\subsection{Null calibration}
+\label{sec:sim_null}
+
+Table~\ref{tab:stage3a} summarizes calibration over the 246 \emph{core} configurations, those using the Gaussian kernel or the energy kernel with $q=1$. Table~\ref{tab:families} breaks the results down by selected design families, and Figure~\ref{fig:atlas} displays all of them.
+
+\begin{table}[htbp]
+\centering
+\caption{Null calibration at $\alpha=0.05$ over the 246 core configurations (Gaussian and energy $q=1$ kernels, $R=1{,}000$). ``In band'' refers to the interval $[0.025, 0.075]$ and ``conservative'' to sizes below $0.025$; RMSE is computed around $0.05$.}
+\label{tab:stage3a}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & In band & Conservative & Size $>0.10$ & RMSE & Maximum size \\
+\midrule
+\texttt{Perm}      & $27/246$  & 17 & 202 & 0.5810 & 1.000 \\
+\texttt{DWB-20}    & $36/246$  &  6 & 161 & 0.1495 & 0.641 \\
+\texttt{DWB-ad}    & $131/246$ & 28 &  44 & 0.0688 & 0.402 \\
+\texttt{RCBB-ad}   & $141/246$ & 24 &  44 & 0.0805 & 0.465 \\
+\texttt{2S-SS-SN}  & $\mathbf{194/246}$ & \textbf{0} & \textbf{21} & \textbf{0.0349} & \textbf{0.235} \\
+\texttt{LR-Sat}    & $82/246$  &  0 & 112 & 0.1469 & 0.727 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Null calibration in selected design families: number of configurations in band, with the RMSE of the empirical size in parentheses. The number of configurations per family is the denominator.}
+\label{tab:families}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Family & \texttt{2S-SS-SN} & \texttt{RCBB-ad} & \texttt{DWB-ad} & \texttt{DWB-20} & \texttt{Perm} \\
+\midrule
+DGP~1, AR(1)              & 80/90 (.019) & 53/90 (.029) & 50/90 (.030) & 24/90 (.116) & 19/90 (.531) \\
+Non-diagonal VAR(1)       & 4/4 (.010)   & 4/4 (.012)   & 4/4 (.011)   & 0/4 (.045)   & 0/4 (.683) \\
+DGP~2, unequal dependence & 27/36 (.024) & 18/36 (.044) & 13/36 (.046) & 0/36 (.118)  & 0/36 (.583) \\
+DGP~3, GARCH              & 7/24 (.044)  & 2/24 (.106)  & 3/24 (.096)  & 0/24 (.176)  & 0/24 (.298) \\
+DGP~4, heavy tails        & 36/40 (.015) & 31/40 (.018) & 29/40 (.019) & 7/40 (.066)  & 0/40 (.656) \\
+Unequal sample sizes      & 34/36 (.015) & 27/36 (.027) & 26/36 (.028) & 5/36 (.083)  & 8/36 (.622) \\
+DGP~5, short EEG          & 0/8 (.151)   & 0/8 (.377)   & 0/8 (.304)   & 0/8 (.566)   & 0/8 (.949) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.80\textheight,keepaspectratio]{figures/fig02_failure_atlas_heatmap.pdf}
+  \caption{Empirical size at $\alpha=0.05$ across the 246 core null configurations (Gaussian and energy $q=1$ kernels). \texttt{2S-SS-SN} is calibrated most widely. \texttt{DWB-ad} and \texttt{RCBB-ad} are generally much closer to the nominal level than \texttt{DWB-20} and \texttt{Perm}; their main difficulties are high-dimensional negative dependence ($d=20$, $\rho=-0.5$), where they are very conservative, and short (1.6--3.1\,s) synthetic EEG, where all methods are oversized.}
+  \label{fig:atlas}
+\end{figure}
+
+\paragraph{Performance of the diagnostic}
+The predictions of \texttt{tr\_floor} follow the observed permutation size closely (Spearman correlation $0.967$, RMSE $0.0821$), with no false-safe decision. The ranking agreement is considerably weaker for the unadjusted index $\widehat{\Lambda}_{\mathrm{tr}}$ (Spearman correlation $0.849$) and for the logarithm of an effective sample size ($-0.603$, where a negative sign is expected). This confirms that the inflation factor and the effective degrees of freedom have to be considered together.
+
+\paragraph{Robustness of the self-normalized test}
+\texttt{2S-SS-SN} has the most stable size: 194 of the 246 core configurations are in band, none is conservative, and the RMSE is $0.035$. It behaves particularly well with unequal sample sizes and heavy tails. It is not, however, guaranteed to hold its level, since its size exceeds $0.10$ in 21 configurations, notably for short synthetic EEG (sizes of $0.18$--$0.24$) and for GARCH data with small samples. In the GARCH designs, its mean size falls from $0.115$ at $n=100$ to $0.080$ at $n=250$ and $0.071$ at $n=500$. At $n=100$ the corresponding means for \texttt{DWB-ad} and \texttt{Perm} are $0.170$ and $0.303$; at $n=500$ they are $0.099$ and $0.357$. The self-normalized test is thus closer to the nominal level than both at either sample size, although still imperfect.
+
+\paragraph{The two amendments work together}
+Figure~\ref{fig:ablation} isolates the effect of $\kappa$ and $c$ on 75 non-GARCH configurations from an 18-setting ablation design. Without either amendment ($c=1$, no $\kappa$), the adaptive bootstraps are in band in only 10 of the 75 configurations, with a mean size of $0.164$. Enlarging the blocks alone gives 9 (\texttt{DWB}) and 19 (\texttt{RCBB}) in-band configurations, and the variance correction alone gives 15 and 18. Applying both raises these counts to 42 for \texttt{DWB-ad} (RMSE $0.111$) and 49 for \texttt{RCBB-ad} (RMSE $0.137$). The improvement is substantial, although a sizeable share of configurations remains outside the band.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig03_amendments_ablation.pdf}
+  \caption{Effect of the demeaning correction $\kappa$ and the block-length scaling $c$ on bootstrap size. The pattern found in the calibration experiments is confirmed on fresh seeds: the large gain appears when both amendments are applied together.}
+  \label{fig:ablation}
+\end{figure}
+
+\paragraph{Negative findings}
+Three results did not turn out as hoped or expected. First, \texttt{LR-Sat} is oversized above $0.10$ in 112 core configurations, reaching $0.727$, and cannot be recommended as a stand-alone test. Second, we had expected a selector based on the RKHS trace to outperform the coordinate-wise PPW-$X^2$ rule under GARCH dependence. It did not: with both amendments in place, PPW-$X^2$ gave a size closer to $0.05$ in 60 paired comparisons against 18 for \texttt{DWB}, and in 54 against 27 for \texttt{RCBB}, and its mean size in the GARCH designs was lower ($0.123$ against $0.172$). Third, contrary to what might be feared, tails as heavy as $\nu=2.5$ did not cause a breakdown of null size for any of the five kernels, even outside the theoretical moment conditions; for the energy kernel with $q=1.5$, the sizes of \texttt{DWB-ad} and \texttt{2S-SS-SN} were $0.061$ and $0.048$.
+
+\paragraph{Two difficult regimes}
+The first is high-dimensional negative dependence ($d=20$, $\rho=-0.5$). Here the bootstrap variance of \texttt{DWB-ad} and \texttt{RCBB-ad} is about $2.9$ times too large, and neither rejected a single true null hypothesis. This is why raw and size-adjusted power are reported side by side below. The second is short oscillatory recordings: with 1.6--3.1\,s of synthetic EEG, too few alpha cycles are observed and all methods fail. An exploratory sweep showed that extending the duration to 25\,s (either $n=4000$ at 160\,Hz or $n=1000$ after downsampling to 40\,Hz) brings the size of \texttt{2S-SS-SN} to $0.058$--$0.065$. \texttt{DWB-ad} also improves markedly, but its size of $0.089$--$0.093$ remains above the band (Supplementary Figure~S5).
+
+\paragraph{A post-hoc audit of the two-stage procedure}
+In practice the diagnostic would be used to choose a test: \texttt{Perm} if $\hat{\alpha}_{\mathrm{pred}} \le \tau = 0.06$, and otherwise a fallback (\texttt{DWB-ad}, \texttt{RCBB-ad} or \texttt{2S-SS-SN}). We examined this rule in a \emph{post-hoc empirical audit} that recombines the saved per-replicate results of the null study, of 132 matched power configurations and of the EEG analysis, without new simulation (Supplementary Section~S3, Table~S2 and Figure~S7). Over the 246 core configurations, the RMSE of the empirical size changes little relative to always using the fallback: from $0.0688$ to $0.0697$ for \texttt{DWB-ad} (in band: 131 to 127; the 44 sizes above $0.10$ are unchanged), from $0.0805$ to $0.0813$ for \texttt{RCBB-ad} (141 to 137) and from $0.0349$ to $0.0387$ for \texttt{2S-SS-SN} (194 to 177; sizes above $0.10$ rise from 21 to 23). In the 38 configurations where the rule genuinely switches, with between 5\% and 95\% of replicates sent to \texttt{Perm}, the mean shift in size is only $+0.0028$ to $+0.0041$. Clearer inflation, of $+0.012$ to $+0.038$, arises in GARCH designs with $n=100$ or $250$: these series have no linear autocorrelation, and 8\%--39\% of replicates are routed to \texttt{Perm}. The absence of false-safe classifications for whole configurations therefore does not prevent individual data sets from being misrouted.
+
+The audit also reveals a failure in the opposite direction. Under negative autocorrelation ($\rho=-0.5$), $\widehat{\Lambda}_{\mathrm{tr}} < 1$, so that $\hat{\alpha}_{\mathrm{pred}}$ falls well below $0.06$ and every replicate is sent to a permutation test that is then too conservative. This explains the fall in the in-band count with the \texttt{2S-SS-SN} fallback (17 conservative configurations, against none for \texttt{2S-SS-SN} alone), and for $d=20$ it lowers raw power from $0.51$--$0.58$ to $0.01$--$0.04$. Routing does pay off near independence: in 18 configurations with $\rho=0$, $d=5$ and $n=250$, the two-stage rule raises mean raw power from $0.354$ to $0.433$ (by up to $0.214$) relative to \texttt{2S-SS-SN}, with null sizes of $0.049$--$0.050$. A sensitivity analysis over $\tau \in \{0.055, 0.060, 0.075, 0.100\}$ supports keeping $\tau=0.06$, since the worst-case inflation grows to $+0.118$--$0.137$ at $\tau=0.10$. On the EEG data of Section~\ref{sec:eeg}, surrogate rejection rates remain at $0.026$--$0.050$ with 8 and 19 channels under \texttt{hp1} and at $0.028$--$0.030$ under \texttt{hp0}, where no case is routed to \texttt{Perm}, and EO versus EC detection rates are virtually unchanged. Because the same data are used to choose and to run the test, these results describe the designs examined and give no theoretical guarantee against pre-test bias.
+
+\FloatBarrier
+
+\subsection{Power, heavy tails and sensitivity}
+\label{sec:sim_power}
+
+Table~\ref{tab:stage3b} summarizes power over 171 alternative configurations, and Figure~\ref{fig:power_g} shows representative curves for the Gaussian kernel. Raw power is difficult to interpret for a test that does not hold its level, so we concentrate on size-adjusted power and on comparisons restricted to configurations in which the tests concerned are correctly calibrated.
+
+\begin{table}[htbp]
+\centering
+\caption{Power over 171 alternative configurations ($R=500$, $B=499$): mean size-adjusted power, mean raw power, mean size under the matched null, and the number of configurations in which that size exceeds $0.10$, so that raw power is not meaningful.}
+\label{tab:stage3b}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Adjusted power & Raw power & Null size & Null size $>0.10$ \\
+\midrule
+\texttt{Perm}      & 0.529 & 0.776 & 0.433 & 141/171 \\
+\texttt{DWB-20}    & 0.505 & 0.637 & 0.141 &  70/171 \\
+\texttt{DWB-ad}    & 0.500 & 0.538 & 0.081 &  18/171 \\
+\texttt{RCBB-ad}   & 0.503 & 0.545 & 0.087 &  18/171 \\
+\texttt{2S-SS-SN}  & 0.384 & 0.429 & 0.068 &  12/171 \\
+\texttt{LR-Sat}    & 0.514 & 0.627 & 0.138 &  58/171 \\
+\midrule
+\multicolumn{5}{@{}p{0.85\linewidth}@{}}{\emph{Paired difference in adjusted power relative to \texttt{2S-SS-SN}, over configurations where both tests are in band:}} \\
+\multicolumn{5}{@{}l}{\texttt{DWB-ad} (107 configurations): mean $+0.104$, median $+0.090$} \\
+\multicolumn{5}{@{}l}{\texttt{RCBB-ad} (113 configurations): mean $+0.099$, median $+0.086$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.90\linewidth,height=0.76\textheight,keepaspectratio]{figures/fig04_power_curves_gaussian.pdf}
+  \caption{Size-adjusted power of the Gaussian-kernel tests under location, scale and cross-correlation alternatives. The full-sample methods are very similar, whereas \texttt{2S-SS-SN} gives up some power in exchange for speed and more robust size control.}
+  \label{fig:power_g}
+\end{figure}
+
+\paragraph{Cost of the amendments}
+All methods that use the full sample have very similar size-adjusted power, between $0.500$ and $0.529$. In particular, \texttt{DWB-ad} ($0.500$) is practically level with \texttt{DWB-20} ($0.505$), while its mean null size is $0.081$ rather than $0.141$ and the number of severely oversized configurations drops from 70 to 18. We therefore see no sign that the amended tuning sacrifices size-adjusted power relative to the other full-sample methods. It should be noted that the unamended version ($c=1$, no $\kappa$) was not included in the power grid, so the effect of the amendments on power has not been isolated directly.
+
+\paragraph{The price of self-normalization}
+In the 107 configurations where both \texttt{DWB-ad} and \texttt{2S-SS-SN} are in band, the bootstrap has a mean adjusted power of $0.48$ against $0.38$ for the self-normalized test, a relative advantage of about 27\%. The self-normalized test is the more powerful of the two in only 12 of these configurations. This loss reflects, at least in part, the use of only a portion of the data for the test statistic.
+
+\paragraph{High-dimensional negative dependence}
+Figure~\ref{fig:negdep} shows a case in which the ranking changes. Since \texttt{DWB-ad} and \texttt{RCBB-ad} have an empirical size of zero here, their raw power drops to $0.02$--$0.33$ (location shift $0.3$, scale shift $0.2$), even though their size-adjusted power is $0.90$--$0.93$. \texttt{2S-SS-SN} is the only test that is properly calibrated in this setting (size $0.048$--$0.050$) and attains a raw power of $0.51$--$0.58$. \texttt{DWB-20} has a higher raw power with the Gaussian kernel ($0.84$--$0.86$), since its fixed bandwidth makes it less conservative (size $0.012$).
+
+\paragraph{Heavy tails and the choice of kernel}
+Although heavy tails did not destroy size control, they clearly reduce power, most strongly for the unbounded kernels (Figure~\ref{fig:heavytail}). Moving from Gaussian to $\nu=2.5$ innovations under a location shift scaled by the interquartile range ($\delta=0.5$), the adjusted power of \texttt{DWB-ad} falls from $0.89$ to $0.82$ with the Gaussian kernel but from $0.90$ to $0.70$ with the energy kernel with $q=1.5$. Under a scale shift ($\delta=1.5$), it falls from $0.93$ to $0.78$ (Gaussian) and from $0.60$ to $0.40$ (energy, $q=1$), and reaches $0.16$ for $q=1.5$.
+
+\paragraph{Bandwidth sensitivity}
+The median heuristic can be far from optimal. For a scale alternative ($\rho=0.6$, $d=5$, $\delta=0.8$), multiplying the Gaussian bandwidth by $0.5$, $1$ and $2$ changes the adjusted power of \texttt{DWB-ad} from $0.97$ to $0.60$ and $0.15$. Conclusions about variance or cross-correlation differences may therefore depend heavily on this choice.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig05_negdep_tradeoff.pdf}
+  \caption{Raw and size-adjusted power under high-dimensional negative dependence ($d=20$, $\rho=-0.5$). The extreme conservatism of \texttt{Perm}, \texttt{DWB-ad} and \texttt{RCBB-ad} suppresses their raw power, whereas \texttt{2S-SS-SN} remains calibrated.}
+  \label{fig:negdep}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/fig06_heavy_tail_power.pdf}
+  \caption{Effect of heavy tails on power ($\nu=2.5$ versus $\nu=\infty$; $\rho=0.5$, $d=1$, $n=250$). The bounded Gaussian and Laplacian kernels retain clearly more power than the energy kernels with $q=1$ and $1.5$, under both scale and location shifts.}
+  \label{fig:heavytail}
+\end{figure}
+
+\subsection{Runtime and the size--power--runtime trade-off}
+\label{sec:sim_runtime}
+
+All methods were timed end to end, starting from the raw data, in a single process with a single BLAS thread on an otherwise idle machine (Intel Xeon 2.20\,GHz, OpenBLAS, double precision). Table~\ref{tab:stage3c} reports median runtimes, local scaling exponents and the gain from downsampling 25\,s of EEG from 160\,Hz to 40\,Hz.
+
+\begin{table}[htbp]
+\centering
+\caption{Median single-thread wall-clock time in milliseconds ($d=5$, average over the Gaussian and energy $q=1$ kernels, $B=499$), local scaling exponent $\alpha$ (time $\propto n^{\alpha}$), and speed-up obtained for 25\,s of EEG by reducing $n=4000$ (160\,Hz) to $n=1000$ (40\,Hz).}
+\label{tab:stage3c}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrcc@{}}
+\toprule
+Method & $n=100$ & $n=250$ & $n=500$ & $n=1000$ & $n=4000$ & $\alpha$ & Speed-up \\
+\midrule
+\texttt{Perm}      & 6.48 & 24.3 & 84.2 & 294  & ---    & 1.80 & --- \\
+\texttt{DWB-20}    & 6.64 & 23.1 & 80.1 & 286  & ---    & 1.83 & --- \\
+\texttt{DWB-ad}    & 9.75 & 28.0 & 87.5 & 293  & 4,590  & 2.06 & 15.7$\times$ \\
+\texttt{RCBB-ad}   & 8.93 & 26.4 & 84.7 & 291  & ---    & 1.78 & --- \\
+\texttt{2S-SS-SN}  & \textbf{4.18} & \textbf{8.45} & \textbf{20.9} & \textbf{66.9} & \textbf{1,040} & 2.04 & 15.6$\times$ \\
+\texttt{LR-Sat}    & 3.63 & 17.3 & 96.0 & 496  & 24,100 & 2.86 & 48.6$\times$ \\
+\texttt{tr\_floor} & 2.47 & 9.88 & 43.1 & 170  & 3,280  & 2.08 & 19.3$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig07a_runtime_scaling.pdf}
+    \caption{Runtime scaling on log--log axes ($d=5$).}
+    \label{fig:runtime_scaling}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig07b_size_power_runtime.pdf}
+    \caption{Size--power--runtime Pareto front.}
+    \label{fig:pareto}
+  \end{subfigure}
+  \caption{Computational scaling and multi-criterion comparison. Among methods in band in at least half of the configurations, the front defined by size RMSE, power and runtime consists of \texttt{2S-SS-SN} and \texttt{DWB-ad}, with \texttt{RCBB-ad} a close competitor of the latter. The cost of \texttt{LR-Sat} grows almost cubically.}
+  \label{fig:runtime_pareto}
+\end{figure}
+
+To combine the three criteria, we use the RMSE of the null size, the mean adjusted power over 68 configurations with $n=250$ in which the compared methods are correctly calibrated, and the median runtime. We restrict attention to methods that are in band in at least half of the core configurations. Small differences in power and runtime, within fixed tolerances, are treated as ties. Under this rule, the Pareto front at both $n=250$ and $n=1000$ consists of two methods. \texttt{2S-SS-SN} is the faster and more reliably calibrated one (8.45\,ms and 66.9\,ms; in band in 79\% of configurations; RMSE $0.035$; common-set power $0.364$), and it is about $4.4$ times faster than the bootstraps at $n=1000$. \texttt{DWB-ad} is the more powerful one (28.0\,ms and 293\,ms; in band in 53\%; RMSE $0.069$; power $0.468$).
+
+The exclusion of \texttt{RCBB-ad} should not be over-interpreted. It results from its larger size RMSE ($0.080$ against $0.069$) when power and runtime are regarded as tied. By other measures \texttt{RCBB-ad} does slightly better than \texttt{DWB-ad}: it is in band more often (141 against 131 of 246 configurations) and is marginally faster (26.4\,ms against 28.0\,ms at $n=250$). In practice, the two amended bootstraps are very close competitors. \texttt{LR-Sat}, by contrast, is both poorly calibrated and expensive for long series ($O(n^{2.86})$, 24.1\,s at $n=4000$).
+
+At $n=1000$ the diagnostic (170\,ms) takes longer than \texttt{2S-SS-SN} (66.9\,ms), which raises the question of why one should run it at all. The answer is that \texttt{tr\_floor} is not a competitor of the self-normalized test. Its role is to indicate how strong the dependence is and whether permutation is defensible \emph{before} the analyst accepts either the loss of about 27\% in power that comes with \texttt{2S-SS-SN} or the cost of a bootstrap (293\,ms for \texttt{DWB-ad}). Moreover, the Gram matrix $K$ formed by the diagnostic is the same one needed by a subsequent \texttt{Perm} or \texttt{DWB-ad} test and can be reused. The additional work is then limited to centering, computing the short-run moments and summing a few superdiagonals, none of which involves resampling; we did not time this combined pipeline separately. Finally, for 25\,s EEG segments, downsampling from 160\,Hz to 40\,Hz speeds up the quadratic-cost procedures by a factor of $15.6$ to $19.3$.
+
+\FloatBarrier
+
+% ==============================================================================
+\section{Application to multichannel EEG}
+\label{sec:eeg}
+% ==============================================================================
+
+\subsection{Data, preprocessing and surrogate construction}
+
+We analyze the complete PhysioNet EEG Motor Movement/Imagery data set \citep{schalk2004bci2000,goldberger2000physiobank}, which contains 64-channel recordings at 160\,Hz from 109 subjects; the analysis comprises 12,602 tests. Six subjects flagged in earlier work (S088, S089, S092, S100, S104 and S106) are retained for the resting-state analyses and excluded from the motor-imagery analysis.
+
+Guided by the duration and runtime results of the simulation study, the primary pipeline applies a zero-phase 1--18\,Hz band-pass filter, which combines a 1\,Hz high-pass filter with an 18\,Hz anti-aliasing low-pass filter, and then decimates by a factor of four to 40\,Hz, so that a 25\,s segment has $n=1000$ observations. Each pair of segments is standardized jointly. We consider three montages: 19 channels of the 10--20 system (primary), eight regions of interest (secondary) and all 64 channels (a high-dimensional stress test). To isolate the effect of high-pass filtering, a sensitivity analysis omits it and only removes the run mean. We refer to the two preprocessing variants as \texttt{hp1} and \texttt{hp0}.
+
+\paragraph{Constructing surrogate null data}
+To assess size under realistic EEG spectra, we first considered multivariate phase randomization \citep{prichard1994generating}. Experiments on synthetic EEG with a known truth revealed a problem. Two phase randomizations of the same 25\,s segment have \emph{identical} periodogram magnitudes, so the natural spectral variability between independent samples is lost. As a consequence, the rejection rate of the naive permutation test fell from $0.87$ to $0.00$, and the $0.95$ quantile of $n\,\widehat{\MMD}^2$ was $0.591$ instead of the true $1.014$. We therefore use a \emph{frequency-smoothed spectral surrogate}, in which independent complex Gaussian Fourier coefficients are drawn with covariance equal to the smoothed cross-spectral density of the subject. Its $0.95$ quantile under \texttt{hp1}, $1.012$, is very close to the true value. Phase randomization is retained only as a clearly labelled conservative control.
+
+\subsection{Null behaviour: surrogate and split-rest data}
+
+Two complementary null comparisons are used. The first is based on stationary smoothed surrogates (872 tests per montage). The second is model free: within one resting run, the segment from 5 to 30\,s is compared with the segment from 35 to 60\,s, leaving a 5\,s gap. Such split-rest pairs come from the same experimental condition, but nothing guarantees that the signal is stationary within the run, so a rejection is not necessarily a false positive in the strict sense. Results are given in Table~\ref{tab:eeg_null} and Figure~\ref{fig:eeg_null}.
+
+\begin{table}[htbp]
+\centering
+\caption{Rejection rates at $\alpha=0.05$ in the EEG null comparisons (40\,Hz, 25\,s segments, 109 subjects). G: Gaussian kernel; E: energy kernel with $q=1$. EC: eyes closed; EO: eyes open.}
+\label{tab:eeg_null}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllcccccc@{}}
+\toprule
+Comparison & Prep. & Ch./kernel & \texttt{Perm} & \texttt{DWB-20} & \texttt{DWB-ad} & \texttt{RCBB-ad} & \texttt{2S-SS-SN} & \texttt{LR-Sat} \\
+\midrule
+Phase-rand.\ (control) & \texttt{hp1} & 19 / G  & 0.014 & 0.009 & 0.005 & 0.014 & 0.023 & 0.018 \\
+Smoothed surrogate  & \texttt{hp1} & 8 / G   & 0.056 & 0.060 & 0.065 & 0.061 & 0.050 & 0.053 \\
+Smoothed surrogate  & \texttt{hp1} & 19 / G  & 0.060 & 0.064 & 0.064 & 0.070 & 0.056 & 0.056 \\
+Smoothed surrogate  & \texttt{hp1} & 19 / E  & 0.024 & 0.038 & 0.041 & 0.048 & 0.052 & 0.038 \\
+Smoothed surrogate  & \texttt{hp1} & 64 / G  & 0.032 & 0.028 & 0.050 & 0.055 & 0.055 & 0.037 \\
+Smoothed surrogate  & \texttt{hp1} & 64 / E  & 0.005 & 0.018 & 0.023 & 0.028 & 0.069 & 0.009 \\
+\midrule
+Split-rest, EC      & \texttt{hp1} & 19 / G  & 0.394 & 0.294 & 0.202 & 0.229 & 0.119 & 0.284 \\
+Split-rest, EC      & \texttt{hp1} & 19 / E  & 0.312 & 0.248 & 0.193 & 0.229 & 0.128 & 0.239 \\
+Split-rest, EO      & \texttt{hp1} & 19 / G  & 0.495 & 0.211 & 0.174 & 0.193 & 0.138 & 0.220 \\
+Split-rest, EO      & \texttt{hp1} & 19 / E  & 0.339 & 0.220 & 0.156 & 0.193 & 0.147 & 0.147 \\
+\midrule
+Smoothed surrogate  & \texttt{hp0} & 19 / G  & 0.842 & 0.106 & 0.028 & 0.028 & 0.028 & 0.030 \\
+Smoothed surrogate  & \texttt{hp0} & 19 / E  & 0.849 & 0.103 & 0.028 & 0.030 & 0.028 & 0.039 \\
+Split-rest, EC      & \texttt{hp0} & 19 / G  & 0.945 & 0.266 & 0.165 & 0.183 & 0.128 & 0.183 \\
+Split-rest, EO      & \texttt{hp0} & 19 / G  & 0.972 & 0.349 & 0.156 & 0.165 & 0.119 & 0.183 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/fig08_eeg_null_calibration.pdf}
+  \caption{Rejection rates in the surrogate and split-rest null comparisons with the 1\,Hz high-pass filter (\texttt{hp1}; 109 subjects, 40\,Hz, 25\,s). Results without the filter (\texttt{hp0}) are reported in Table~\ref{tab:eeg_null}.}
+  \label{fig:eeg_null}
+\end{figure}
+
+Without the high-pass filter, the permutation test is unusable: it rejects in $84.2\%$--$84.9\%$ of the surrogate comparisons and in $94.5\%$--$97.2\%$ of the Gaussian-kernel split-rest comparisons. By contrast, \texttt{DWB-ad}, \texttt{RCBB-ad} and \texttt{2S-SS-SN} reject only $2.8\%$--$3.0\%$ of the surrogate pairs.
+
+With the 1\,Hz high-pass filter, the stationary surrogates are handled well by the dependence-aware tests. Across 8, 19 and 64 channels, rejection rates are $2.3\%$--$6.5\%$ for \texttt{DWB-ad}, $2.8\%$--$7.0\%$ for \texttt{RCBB-ad} and $5.0\%$--$6.9\%$ for \texttt{2S-SS-SN}. The lowest values for the two bootstraps occur with 64 channels and the energy kernel; with 8 and 19 channels their ranges are $4.1\%$--$6.5\%$ and $4.8\%$--$7.0\%$. The permutation test is conservative with 64 channels and the energy kernel ($0.5\%$).
+
+The split-rest comparisons are far more demanding. Even after high-pass filtering, \texttt{Perm} rejects $31.2\%$--$49.5\%$ of same-condition pairs. Relative to \texttt{Perm}, \texttt{2S-SS-SN} reduces the rejection rate by a factor of about $2.3$ to $3.6$ (to $11.9\%$--$14.7\%$), and \texttt{DWB-ad} by a factor of about $1.6$ to $2.8$ (to $15.6\%$--$20.2\%$). The rates that remain are still well above $5\%$. Within-run nonstationarity, for instance bursts of alpha activity that a stationary Gaussian surrogate cannot reproduce, is a plausible explanation, although our design cannot separate it from residual miscalibration.
+
+\subsection{Eyes open versus eyes closed}
+
+The contrast between eyes-open (EO) and eyes-closed (EC) recordings involves a well-known modulation of alpha-band activity and serves as a test of power on real data. Table~\ref{tab:eeg_power} and Figure~\ref{fig:eeg_eoec} also include a posterior-only montage (\texttt{posterior8}: O1, O2, Oz, P3, P4, Pz, P7, P8), introduced to check whether eye blinks picked up by frontal electrodes drive the detections.
+
+\begin{table}[htbp]
+\centering
+\caption{Detection rates for eyes open versus eyes closed (109 subjects, 40\,Hz, 25\,s) and paired differences between the posterior-only and the 19-channel montages, with 95\% subject-bootstrap confidence intervals where shown. A dagger marks a difference that is significant at the 5\% level. G: Gaussian kernel; E: energy kernel with $q=1$.}
+\label{tab:eeg_power}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Montage (prep.) & Kernel & \texttt{Perm} & \texttt{DWB-20} & \texttt{DWB-ad} & \texttt{RCBB-ad} & \texttt{2S-SS-SN} & \texttt{LR-Sat} \\
+\midrule
+8 regions (\texttt{hp1})   & G & 0.927 & 0.826 & 0.780 & 0.761 & 0.661 & 0.789 \\
+19 channels (\texttt{hp1}) & G & 0.936 & 0.817 & 0.780 & 0.780 & 0.679 & 0.817 \\
+19 channels (\texttt{hp1}) & E & 0.881 & 0.826 & 0.789 & 0.798 & 0.697 & 0.789 \\
+64 channels (\texttt{hp1}) & G & 0.945 & 0.826 & 0.780 & 0.780 & 0.670 & 0.798 \\
+Posterior-8 (\texttt{hp1}) & G & 0.826 & 0.798 & 0.761 & 0.780 & 0.661 & 0.761 \\
+Posterior-8 (\texttt{hp1}) & E & 0.789 & 0.789 & 0.771 & 0.771 & 0.661 & 0.716 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Paired difference, posterior-8 minus 19 channels}} \\
+Difference & G & $-0.110^{\dagger}$ & $-0.018$ & $-0.018$ & $+0.000$ & $-0.018$ & $-0.055$ \\
+\quad 95\% CI & & {\scriptsize $[-.18,-.04]$} & & {\scriptsize $[-.11,+.06]$} & & {\scriptsize $[-.10,+.06]$} & \\
+Difference & E & $-0.092^{\dagger}$ & $-0.037$ & $-0.018$ & $-0.028$ & $-0.037$ & $-0.073^{\dagger}$ \\
+\quad 95\% CI & & {\scriptsize $[-.17,-.02]$} & & {\scriptsize $[-.10,+.06]$} & & {\scriptsize $[-.12,+.05]$} & \\
+\midrule
+19 channels (\texttt{hp0}) & G & 0.991 & 0.587 & 0.330 & 0.376 & 0.284 & 0.358 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/fig09_eeg_eoec_and_bridge.pdf}
+  \caption{Eyes-open versus eyes-closed detection rates across montages (109 subjects), and comparison of \texttt{2S-SS-SN} at 40\,Hz ($n=1000$) and 160\,Hz ($n=4000$).}
+  \label{fig:eeg_eoec}
+\end{figure}
+
+\paragraph{Power}
+With high-pass filtering, \texttt{DWB-ad} distinguishes the two conditions in $78.0\%$--$78.9\%$ of subjects with 8, 19 or 64 channels, and \texttt{2S-SS-SN} in $66.1\%$--$69.7\%$. The gap of roughly ten percentage points is consistent with the power difference found in the simulations. Without high-pass filtering, slow drift masks the alpha effect and the rates fall to $33.0\%$ and $28.4\%$. The permutation test still reports $99.1\%$ in that case, but this figure carries little information, since the same test rejects $97.2\%$ of the corresponding split-rest pairs.
+
+\paragraph{Posterior channels}
+Removing the frontal channels leads to no significant change for \texttt{DWB-ad} ($-0.018$ with the Gaussian kernel, 95\% CI $[-0.110, +0.064]$), \texttt{RCBB-ad} or \texttt{2S-SS-SN} ($-0.018$, $[-0.101, +0.064]$). \texttt{Perm}, on the other hand, loses $9.2$--$11.0$ percentage points, a significant drop with both kernels; \texttt{LR-Sat} also declines significantly with the energy kernel. This pattern suggests that frontal activity, plausibly blinks or drift, contributed to the additional rejections of the permutation test, and that it is not the main source of the detections made by the dependence-aware tests. Some caution is needed: posterior electrodes can still receive ocular activity through the recording reference, and the confidence intervals remain compatible with a moderate loss for those tests.
+
+\paragraph{Sampling rate and bandwidth}
+To separate the effect of the sampling rate from that of the bandwidth, we ran \texttt{2S-SS-SN} on the same 19-channel segments at 40\,Hz ($n=1000$) and at 160\,Hz ($n=4000$) with the signal limited to the same 18\,Hz band. Paired McNemar tests showed no significant difference in any null or EO/EC comparison ($p = 0.453$--$1.000$). For EO versus EC, the paired difference was $-0.028$ (95\% CI $[-0.073, +0.018]$) with the Gaussian kernel and $-0.018$ ($[-0.064, +0.028]$) with the energy kernel, while the 40\,Hz analysis was $15.6$ times faster. A non-significant result does not establish equivalence, and these intervals do not exclude differences of a few percentage points. Bandwidth, moreover, does matter: the full-band 160\,Hz signal, which retains frequencies above 18\,Hz, yields $7.3$--$8.3$ percentage points more EO/EC detections (rates of $0.761$--$0.771$; McNemar $p=0.022$ with the Gaussian kernel). Downsampling is therefore attractive when the effect of interest lies within the retained band, but it discards information outside it.
+
+\subsection{Subject-level diagnostics and short motor-imagery trials}
+
+Figure~\ref{fig:eeg_trfloor_mi} shows the subject-by-subject results of \texttt{tr\_floor} and an analysis of short motor-imagery trials (runs 4, 8 and 12; 240 pairs of T1 and T2 trials, each about 4\,s long).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig10a_eeg_trfloor_profile.pdf}
+    \caption{Subject-level \texttt{tr\_floor} classification.}
+    \label{fig:eeg_trfloor}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig10b_eeg_short_epoch_limit.pdf}
+    \caption{4\,s motor-imagery trials at 160 and 40\,Hz.}
+    \label{fig:eeg_mi}
+  \end{subfigure}
+  \caption{Diagnostics and duration limits on real data. (a) \texttt{tr\_floor} labels all 109 subjects unsafe without high-pass filtering and between 64 and 81 subjects unsafe with it. (b) At 160\,Hz, \texttt{Perm} rejects frequently both on surrogate nulls and on T1 versus T2; at 40\,Hz, the dependence-aware tests reject at rates close to the nominal level.}
+  \label{fig:eeg_trfloor_mi}
+\end{figure}
+
+Without high-pass filtering, every subject is classified as unsafe (median $\hat{\alpha}_{\mathrm{pred}} = 0.997$--$1.000$; mean $0.916$--$0.928$, compared with observed surrogate rejection rates of $0.842$--$0.849$ for \texttt{Perm}). With it, the diagnostic applied to the eyes-closed split-rest data on 19 channels classifies 77 subjects (Gaussian) and 64 subjects (energy) as unsafe, with median predictions of $0.153$ and $0.114$. It thus correctly warns against routine use of permutation, although the predicted level of inflation is well below the observed split-rest rejection rates of $39.4\%$ and $31.2\%$, which may also reflect nonstationarity. A similar tendency to under-predict the magnitude appeared on 25\,s synthetic EEG at 40\,Hz ($0.62$--$0.68$ predicted against $0.87$--$0.88$ observed), where the severity of the problem was nevertheless clearly signalled.
+
+The motor-imagery trials show how misleading short, densely sampled epochs can be. At 160\,Hz ($n \approx 640$), \texttt{Perm} rejects $50.8\%$ (energy) and $58.3\%$ (Gaussian) of smoothed surrogate null pairs, and it ``detects'' a difference between T1 and T2 in $52.9\%$--$65.0\%$ of trial pairs. \texttt{DWB-ad} ($10.0\%$--$13.3\%$) and \texttt{2S-SS-SN} ($12.9\%$--$14.6\%$) are also oversized on the surrogates. After decimation to 40\,Hz ($n \approx 160$), their null rejection rates return to $2.5\%$--$5.0\%$ and $4.6\%$--$5.0\%$, respectively, and T1 and T2 are rejected in only $3.3\%$--$5.8\%$ of pairs. This strongly suggests that the frequent detections of the permutation test are mainly artefacts of serial dependence. It does not show that the two tasks have identical distributions: single 4\,s trials offer limited power, and the 18\,Hz low-pass filter removes part of the beta band, which is relevant for motor imagery.
+
+\FloatBarrier
+
+% ==============================================================================
+\section{Practical recommendations}
+\label{sec:guidelines}
+% ==============================================================================
+
+The simulation and EEG results suggest the following workflow for two-sample testing with serially dependent data.
+\begin{enumerate}
+  \item \emph{Start with the diagnostic.} Run \texttt{tr\_floor} (under $0.2$\,s at $n=1000$). Use ordinary permutation only if $\hat{\alpha}_{\mathrm{pred}} \le 0.06$, stationarity is plausible and there is no sign of strong negative dependence, that is, $\widehat{\Lambda}_{\mathrm{tr}}$ is not far below one and $\hat{\alpha}_{\mathrm{pred}}$ is not far below $0.05$ (we have not calibrated a numerical cut-off for this condition). If strong negative dependence is indicated, use \texttt{2S-SS-SN} directly to avoid a conservative test and the resulting loss of power; if $\hat{\alpha}_{\mathrm{pred}} > 0.06$, use a dependence-aware method chosen as below. Be cautious with small samples when conditional heteroskedasticity is suspected, since the diagnostic can then send oversized cases to permutation.
+  \item \emph{Choose according to the priority.}
+  \begin{itemize}
+    \item Prefer \texttt{2S-SS-SN} when control of the Type~I error is paramount, when series are long ($n \ge 1000$) and speed matters, when strong persistence, volatility clustering or unequal dependence is suspected, or when high-dimensional negative dependence could make the bootstraps very conservative.
+    \item Prefer \texttt{DWB-ad} when power matters most, sample sizes are moderate ($n \le 1000$) and dependence is positive and mild to moderate. \texttt{RCBB-ad} is a close alternative. We do not recommend adaptive bootstraps without the amendments, \texttt{DWB-20} or \texttt{LR-Sat}.
+  \end{itemize}
+  \item \emph{Choose the kernel with the tails and the alternative in mind.} When heavy tails are possible ($\nu \le 3$), a bounded Gaussian or Laplacian kernel is preferable to an energy kernel with $q \ge 1$. For scale or cross-correlation differences, do not rely on the median heuristic alone; aggregating several bandwidths is worth considering \citep{schrab2023mmd}, keeping in mind that its calibration under dependence has not been studied here.
+  \item \emph{Check duration, filtering and sampling rate.} For oscillatory signals, segments should contain many cycles of the rhythm of interest (25\,s was adequate for alpha activity in our experiments). Remove slow drift, for example with a 1\,Hz high-pass filter, and consider anti-aliased downsampling when the relevant frequencies are preserved; in our setting it reduced runtime more than fifteenfold.
+\end{enumerate}
+
+% ==============================================================================
+\section{Discussion and conclusions}
+\label{sec:discussion}
+% ==============================================================================
+
+This paper examined what an analyst can do when kernel MMD or energy-distance tests are applied to serially dependent data. Three messages emerge. First, the need for a correction can be assessed cheaply from the autocovariance of the centered Gram matrix, using information that the test itself requires anyway. Second, finite-sample details matter: a variance correction and longer blocks, neither of which is very effective alone, together bring adaptive bootstraps much closer to their nominal level. Third, there is no universally best method. Self-normalization buys robustness and speed at the price of power, whereas the amended bootstraps are more powerful but less reliably calibrated. The EEG analysis adds that methodological corrections cannot replace careful preprocessing and study design: drift, nonstationarity, segment length and bandwidth all affect the conclusions.
+
+Several limitations should be kept in mind. The constants $c=3$ and $\eta=0.35$ were selected empirically; although they were validated on fresh seeds, they are not supported by optimality theory and their behaviour under other data-generating mechanisms remains to be assessed. The post-hoc audit of the two-stage procedure (Supplementary Section~S3) showed little average distortion outside small-sample GARCH designs and exposed the conservatism that arises under negative dependence, but because it reuses the same sample for selection and testing, it provides no theoretical guarantee against pre-test bias. Propositions~\ref{prop:sn} and~\ref{prop:trace} are first-order results and say nothing about finite-sample accuracy. Under persistent GARCH volatility at small sample sizes, even \texttt{2S-SS-SN} is noticeably oversized ($0.115$ at $n=100$, improving to $0.071$ at $n=500$), and our RKHS-trace selector did not improve on the coordinate-wise rule. The median heuristic can lose much power for variance and cross-correlation alternatives. Finally, \texttt{tr\_floor} underestimated the size of the permutation test on synthetic 40\,Hz EEG, and probably also on the split-rest data.
+
+These limitations point to natural extensions: block-length selectors built on kernel spectra and designed for conditional heteroskedasticity; dependence-aware aggregation over several kernels; refinements of the diagnostic that better capture spectral curvature while keeping quadratic cost; and cross-fitting or repeated splitting to recover part of the power lost by \texttt{2S-SS-SN} without giving up its calibration.
+
+\FloatBarrier
+
+\appendix
+\section{Proofs}
+\label{app:proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sn}]
+For $z \in \{x,y\}$, let $n_{1z} = \lfloor \eta n_z \rfloor$ be the length of the training prefix, $m_z = n_z - n_{1z} - g_z$ that of the evaluation suffix and $s_z = (n_{1z}+g_z)/n_z$. Then $n_{1z}/n_z \to \eta$, $s_z \to \eta$ and $m_z/n_z \to 1-\eta$ in probability. By independence, $(S_X, S_Y)$ converges weakly to $(W_X, W_Y)$ with independent components. Since the limits have continuous paths, the convergence may be taken in the uniform topology, and random time points that converge uniformly in probability to deterministic ones may be substituted.
+
+Put $\vartheta = (\rho_x/\rho_y)^{1/2}$ and let $\mu$ be the common mean embedding under $H_0$. For the witness direction,
+\[
+  \sqrt{n_x}\,\hat{\delta}_1 = \frac{n_x}{n_{1x}} S_X\!\left(\frac{n_{1x}}{n_x}\right) - \frac{\sqrt{n_x n_y}}{n_{1y}} S_Y\!\left(\frac{n_{1y}}{n_y}\right)
+  \xrightarrow{d} G = \eta^{-1}\{W_X(\eta) - \vartheta W_Y(\eta)\}.
+\]
+For the evaluation suffix of $X$,
+\[
+  \frac{1}{m_x} \sum_{t \le \lfloor r m_x \rfloor} \phi(X_{n_{1x}+g_x+t})
+  = \frac{\sqrt{n_x}}{m_x}\left\{S_X\!\left(s_x + \frac{\lfloor r m_x \rfloor}{n_x}\right) - S_X(s_x)\right\} + \frac{\lfloor r m_x \rfloor}{m_x}\,\mu ,
+\]
+and similarly for $Y$. Let $E_z(r)$ denote $\sqrt{m_z}$ times the first term on the right-hand side for series $z$. Then $E_x(r)$ converges weakly to $B_X(r) = (1-\eta)^{-1/2}\{W_X(\eta+(1-\eta)r) - W_X(\eta)\}$, and $E_y$ converges to the analogous process $B_Y$. Moreover, $\sqrt{m_x}$ times the difference of the two suffix averages equals
+\[
+  \mathcal{W}_n(r) + \sqrt{m_x}\left(\frac{\lfloor r m_x \rfloor}{m_x} - \frac{\lfloor r m_y \rfloor}{m_y}\right)\mu,
+  \qquad
+  \mathcal{W}_n(r) = E_x(r) - \sqrt{m_x/m_y}\,E_y(r).
+\]
+The last term is bounded in norm by $\sqrt{m_x}\,\|\mu\| / \min(m_x,m_y)$, which tends to zero in probability, and $\sqrt{m_x/m_y} \to \vartheta$. Hence the whole expression converges weakly to $\mathcal{W} = B_X - \vartheta B_Y$, a Brownian motion in $\Hk$ with covariance operator $V$. The limit $G$ depends only on increments of $(W_X, W_Y)$ over $[0,\eta]$, and $\mathcal{W}$ only on increments over $[\eta,1]$, so $G$ and $\mathcal{W}$ are independent. Also, $G$ is centered Gaussian with covariance operator $V/\eta$.
+
+Set $D_n(r) = \sqrt{n_x m_x}\,\tilde{D}(r)$. By the continuous mapping theorem, $D_n$ converges weakly to $\langle G, \mathcal{W}(\cdot) \rangle_{\Hk}$. The statistic $U_n$ is unchanged when $\tilde{D}$ is replaced by $D_n$. Conditionally on $G = u$, the limit process has the law of $\sigma(u) B$, where $\sigma^2(u) = \langle V u, u \rangle_{\Hk}$. Because $V \neq 0$, the Karhunen--Lo\`eve expansion of $G$ shows that $\sigma^2(G) > 0$ almost surely. The map $f \mapsto f(1) / (\int_0^1 \{f(r) - r f(1)\}^2 dr)^{1/2}$ is therefore continuous at almost every limit path, and the factor $\sigma(u)$ cancels. The conditional law of the limit is that of $U$ for almost every $u$, hence so is its unconditional law. Since $U$ has a continuous distribution, the statement on the asymptotic size follows.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:trace}]
+Consider one series and let $\bar{\psi} = n^{-1}\sum_{t=1}^n \psi_t$. The entries of the centered Gram matrix are $\langle \psi_t - \bar{\psi}, \psi_s - \bar{\psi} \rangle_{\Hk}$. Therefore, with $A_n(h) = n^{-1}\sum_{t=1}^{n-h} \zeta_t(h)$,
+\[
+  \hat{R}_k(h) = A_n(h) - \Big\langle \frac{1}{n}\sum_{t=1}^{n-h}\psi_t, \bar{\psi} \Big\rangle_{\Hk} - \Big\langle \bar{\psi}, \frac{1}{n}\sum_{t=h+1}^{n}\psi_t \Big\rangle_{\Hk} + \frac{n-h}{n}\|\bar{\psi}\|_{\Hk}^2 .
+\]
+By stationarity and Assumption~\ref{ass:hac}(i), the sum of $\psi_t$ over any block of at most $n$ consecutive indices has expected squared norm of order $n$. The Cauchy--Schwarz inequality then gives $\E|\hat{R}_k(h) - A_n(h)| \le C/n$. In addition, $\E A_n(h) = (1-h/n)R(h)$, and $\Var\{A_n(h)\} \le C/n$ by Assumption~\ref{ass:hac}(ii). Here $C$ denotes a generic constant that does not depend on $h$ or $n$. Hence
+\[
+  \E \sum_{h=0}^{u_n} |\hat{R}_k(h) - R(h)| \le \frac{C (u_n+1)}{\sqrt{n}} + \frac{u_n}{n}\sum_{h \ge 0}|R(h)| \to 0 .
+\]
+Now let $w = w_{\mathrm{P}}$, with $w(x)=0$ for $|x|>1$, and let $\hat{Q}_n = \hat{R}_k(0) + 2\sum_{h=1}^{L_n} w(h/L_n)\hat{R}_k(h)$. Note that $\tr(V_Z) = R(0) + 2\sum_{h \ge 1} R(h)$. On the event $l_n \le L_n \le u_n$, and since $0 \le w \le 1$,
+\[
+  |\hat{Q}_n - \tr(V_Z)| \le 2\sum_{h=0}^{u_n} |\hat{R}_k(h) - R(h)| + 2\sum_{h \ge 1} |1 - w(h/L_n)|\,|R(h)| .
+\]
+The first term tends to zero in probability. The second is at most $2\sum_{h \ge 1} \sup_{0 \le x \le h/l_n} |1-w(x)|\,|R(h)|$, which tends to zero by dominated convergence because $w$ is continuous at zero with $w(0)=1$. Since $W_{\mathrm{P}} \le 2u_n+1 = o(n)$ on the same event, the correction factor $\kappa_Z$ tends to one. Hence $\widehat{\tr}(V_Z) = \max\{\kappa_Z \hat{Q}_n, 0.05\,\hat{R}_k(0)\}$ converges in probability to $\max\{\tr(V_Z), 0.05\,\tr(\Sigma_{0,Z})\} = \tr(V_Z)$. The display above also gives $\hat{R}_k(0) \to R(0) = \tr(\Sigma_{0,Z}) > 0$ in probability. The first two limits of the proposition follow from Slutsky's lemma.
+
+If the observations are independent, $R(h)=0$ for $h \ge 1$, so that $\tr(V_Z) = \tr(\Sigma_{0,Z})$ and $\Lambda = 1$. For $\hat{\nu}_0$, let $\hat{\Sigma}_Z$ be the empirical covariance operator of $\phi(Z_1), \dots, \phi(Z_{n_z})$. The first sum defining $\hat{t}_2$ in~\eqref{eq:moments} equals the squared Hilbert--Schmidt norm of $\hat{\rho}_y \hat{\Sigma}_X + \hat{\rho}_x \hat{\Sigma}_Y$. By the law of large numbers in the space of Hilbert--Schmidt operators, $\hat{\Sigma}_Z \to \Sigma_{0,Z}$, so this norm tends to $\tr(\Sigma_w^2) > 0$. The diagonal sum is of order $1/\min(n_x,n_y)$ in probability, since $\E\|\psi_t\|_{\Hk}^4 < \infty$. Also, $\hat{t}_1 \to \tr(\Sigma_w)$. Therefore $\hat{t}_1^{\,2}/\hat{t}_2 \to \nu_0$, and $\nu_0 \ge 1$ because $\Sigma_w$ is positive semidefinite, so the truncation in~\eqref{eq:nu0} is asymptotically inactive and $\hat{\nu}_0 \to \nu_0$, all in probability. Finally, $c_0 > 0$ cancels in~\eqref{eq:alpha_pred}, so that $\hat{\alpha}_{\mathrm{pred}} = g(\widehat{\Lambda}_{\mathrm{tr}}, \hat{\nu}_0)$, where $g(\lambda,\nu) = \Prob\{\chi^2_{\nu} > q_{1-\alpha}(\chi^2_{\nu})/\lambda\}$. The function $g$ is continuous on $(0,\infty)^2$ and $g(1,\nu) = \alpha$ for every $\nu > 0$, which gives $\hat{\alpha}_{\mathrm{pred}} \to g(1,\nu_0) = \alpha$ in probability.
+\end{proof}
+
+\section*{Data and code availability}
+The EEG recordings are publicly available from PhysioNet \citep{goldberger2000physiobank,schalk2004bci2000}. The Python code, analysis manifests, summary tables and scripts that reproduce the figures and tables are publicly available at \url{https://github.com/alitkbbl/DependenceMMD}. The online supplement contains Supplementary Figures~S1--S7 (effective sample size, $p$-value Q--Q plots, heavy-tail null calibration, power curves for the energy distance, the 25\,s synthetic EEG null sweep, calibration of the diagnostic and the two-stage procedure) and the post-hoc two-stage audit (Section~S3, Table~S2 and Figure~S7).
+
+\section*{CRediT authorship contribution statement}
+\textbf{Ali Taghizadeh:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review and editing.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic) and Gemini (Google) in order to improve the readability and language of the manuscript, to assist with formatting references, and to assist in writing and debugging the analysis scripts. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+\FloatBarrier
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

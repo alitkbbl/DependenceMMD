@@ -1,0 +1,20 @@
+{
+ "written": "2026-12-26 08:23:42",
+ "checks": [
+  {
+   "test": "W1 timed methods return the Stage 3A p-values",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "W2 sub-block 2S-SS-SN statistic equals the full-kernel one",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "W3 lean tr_floor equals the Stage 3A diagnostic (prediction and Lambda)",
+   "passed": true,
+   "detail": ""
+  }
+ ]
+}

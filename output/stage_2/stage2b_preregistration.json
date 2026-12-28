@@ -1,0 +1,24 @@
+{
+ "title": "Stage 2B pre-registration",
+ "stage_id": 21,
+ "tuning_dgps": "iid (d=1,5); AR(1) rho=0.70 (d=1,5); unequal (0.25,0.70) d=5; GARCH(0.10,0.85) d=1, d=5 indep-vol, d=5 common-vol; n=500: iid d=5, AR 0.70 d=5, GARCH d=1, GARCH d=5 common-vol; SN power slice AR rho=0.70 d=5 mean shift 0.25 per coordinate; kernels gaussian, energy_q1.0; n=250 (8 configs) and n=500 (4 configs), R=500 each; 24 size cells; B=499",
+ "leakage": "Stage 3 grid parameters (rho in {0,.3,.6,.85,-.5}, GARCH (.15,.80)/(.20,.75), ...) never used here except the rho=0 sanity cell; seeds stage_id=21",
+ "engines": "Perm; DWB (l = b_SB); RCBB (b_CB); RSB (b_SB); fixed-b grid {2,5,10,20,40} for DWB and RCBB (DWB-20 == dwb_f20); 2S-SS-SN eta in {.20,.35,.50} (common grid, one-sided, gap = b_CB, PW cap); LR-Sat and LR-tr on the LOCKED operator (Parzen L=2 M_f, M_f=max(2 m_hat, ceil(n^(1/3))), kappa=1/(1-W/n), U-corrected c0/nu0)",
+ "selectors": "rkhs_pw_raw (raw), rkhs_planB1_portmanteau (b1), ppw_steelman_x_x2 max-over-coordinates (st); Plan B2 dropped; caps: PW ceil(min(3 sqrt n, n/3)) default, tight floor(sqrt n) robustness",
+ "sensitivity_not_gated": "pdm_*: demeaning-corrected p-values (T* multiplied by kappa=1/(1-W/n), W = window mass of the engine) from the SAME resamples; reported, ranked separately, NOT eligible for the lock without a separate approval",
+ "candidates": "18 = selector {raw,b1,st} x engine {dwb,rcbb,rsb} x cap {pw,ti}",
+ "lock_rules": {
+  "band": "Bradley [0.025,0.075] on empirical size at alpha=0.05; non-frontier = n_eff = n/mean(lambda_tr_floor) >= 25 (all tuning cells expected)",
+  "eligibility": "pass_frac >= 0.90 over the 24 size cells AND paired-McNemar non-inferiority to fixed-20 at rho=0 (DWB -> dwb_f20; RCBB and RSB -> rcbb_f20): exact one-sided p > 0.05 for 'adaptive rejects more', pooled over the 6 iid cells",
+  "winner": "eligible candidate with the smallest RMSE(size - 0.05) over the 24 cells; none eligible -> report best available by (pass_frac, RMSE) and flag Gate 2 as not met",
+  "selector_cap": "selector and cap of the winner",
+  "cb_vs_sb": "under the locked selector/cap compare RCBB (b_CB) vs RSB (b_SB) by (pass_frac, RMSE); tie -> RCBB",
+  "dwb_mapping": "l_n = b_SB (fixed); report in-band status and gap to dwb_f20",
+  "eta": "eta maximising the share of cells in band (SN with locked-selector gap); ties -> higher mean power in the power slice; ties -> 0.35",
+  "H2": "Plan B1 beats PPW(X,X^2) on GARCH iff best-b1 GARCH pass count (10 GARCH cells) > best-st pass count, or equal with >=10% lower GARCH RMSE; otherwise H2 reported as nuanced"
+ },
+ "threshold_sweep": "offline FS/FA vs safe threshold for the locked tr_floor from Stage 1b, Stage 2A and Stage 2B-tuning replicate files",
+ "seeds": "SeedSequence(20261220, spawn_key=(21, config_id, rep_id, stream_id))",
+ "written": "2026-12-22 19:48:56",
+ "sha256_of_body": "eecc725076ad3822b6b79f6cccd8010b3ad29de124864c19024079491ce2d70a"
+}

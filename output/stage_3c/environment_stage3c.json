@@ -1,0 +1,50 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.4.6",
+ "scipy": "1.16.3",
+ "pandas": "2.2.3",
+ "matplotlib": "3.10.0",
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "cpu_count": 2,
+ "dtype": "float64",
+ "master_seed": 20261220,
+ "threads": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+ "pyarrow": "23.0.1",
+ "gpu": "none",
+ "blas": [
+  {
+   "internal_api": "openblas",
+   "version": "0.3.29.dev",
+   "num_threads": 1,
+   "threading_layer": "pthreads",
+   "architecture": "Haswell"
+  },
+  {
+   "internal_api": "openblas",
+   "version": "0.3.31.188.0",
+   "num_threads": 1,
+   "threading_layer": "pthreads",
+   "architecture": "Haswell"
+  }
+ ],
+ "load_average_at_start": [
+  0.76,
+  0.57,
+  0.3
+ ],
+ "lscpu": {
+  "Thread(s) per core": "2",
+  "Core(s) per socket": "1",
+  "Socket(s)": "1",
+  "Hypervisor vendor": "KVM",
+  "L1d cache": "32 KiB (1 instance)",
+  "L2 cache": "256 KiB (1 instance)",
+  "L3 cache": "55 MiB (1 instance)"
+ },
+ "mem_total_gb": 13.6
+}

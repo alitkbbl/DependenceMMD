@@ -1,0 +1,40 @@
+{
+ "written": "2026-12-25 16:21:29",
+ "checks": [
+  {
+   "test": "V1 matched-null p-values equal Stage 3A code (6 methods, 2 kernels)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "V2 effect 0 reproduces the null draw",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "V3 size-adjusted null rejection is exactly 50/1000 despite heavy p ties",
+   "passed": true,
+   "detail": "0.05"
+  },
+  {
+   "test": "V4 SN sub-block evaluation equals C.sn_stat on the full kernel",
+   "passed": true,
+   "detail": "-0.02468082977239929"
+  },
+  {
+   "test": "V5 anti-alias filter: gain ~1 at 1/10/18 Hz, ~0 at 22 Hz",
+   "passed": true,
+   "detail": "[1.0, 1.0, 1.002, 0.001]"
+  },
+  {
+   "test": "V6 EEG shapes: 25 s at 160 Hz and 40 Hz",
+   "passed": true,
+   "detail": "((4000, 8), (1000, 8))"
+  },
+  {
+   "test": "V7 grid",
+   "passed": true,
+   "detail": "(66, 10)"
+  }
+ ]
+}

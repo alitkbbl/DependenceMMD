@@ -1,0 +1,40 @@
+{
+ "written": "2026-12-24 22:09:37",
+ "checks": [
+  {
+   "test": "U1 grid: 123 configs, 18 slice, 300 units",
+   "passed": true,
+   "detail": "(123, 18, 300)"
+  },
+  {
+   "test": "U2 per-sample block lengths equal CM.make_bmap when nx == ny",
+   "passed": true,
+   "detail": "{'cb': (10, 11), 'sb': (8, 9)}"
+  },
+  {
+   "test": "U3 p_ssn / p_lrsat / p_perm identical to the Gate 2b engine",
+   "passed": true,
+   "detail": "(0.2015947984052016, 0.21644979930381325, 0.002)"
+  },
+  {
+   "test": "U4 stacked resampling equals one-arm-at-a-time DWB-ad",
+   "passed": true,
+   "detail": "(0.296, 0.296)"
+  },
+  {
+   "test": "U5 replicate is deterministic",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "U6 unequal-n extra phase: all p-values finite in (0,1]",
+   "passed": true,
+   "detail": "54 p-values"
+  },
+  {
+   "test": "U7 non-diagonal VAR(1) has unit marginal variance",
+   "passed": true,
+   "detail": "[0.993 0.996 1.001 0.996 1.007]"
+  }
+ ]
+}

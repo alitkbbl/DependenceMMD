@@ -1,0 +1,26 @@
+{
+ "title": "Stage 2A pre-registration",
+ "stage_id": 20,
+ "selectors": {
+  "rkhs_pw_raw": "Politis-White lag-by-lag rule on kernel trace-ACF (c=2, K_n=max(5,ceil(sqrt(log10 n))), M=2 m_hat); no adjustment",
+  "rkhs_planB1": "z_h^2 = n(n+2) nu0 rho_k(h)^2/(n-h) (nu0 = U-corrected effective dimension); Q(p)=sum z^2; p_tilde=argmax_p {Q(p)-2p}, p<=H=ceil(sqrt n)+K_n; detect iff Q(p_tilde)-2 p_tilde > tau=4.16 (95% null quantile of the scan statistic, H-independent); m_hat=p_tilde else 0; M=2 m_hat; demeaning-adjusted",
+  "rkhs_planB2": "M_f = max(2 m_hat_PW, ceil(n^(1/3))) in the flat-top g(0), G; demeaning-adjusted (g_adj=g/(1-W/n), G_adj=G+(sum lam|k|/n) g_adj)",
+  "ppw_coord_raw": "coordinate-wise PPW on raw X; headline = max over coordinates; median logged",
+  "ppw_steelman_x_x2": "coordinate-wise PPW on X and X^2; per coordinate max over levels; headline = max over coordinates; median logged"
+ },
+ "constants": "b = (2G^2/D)^(1/3) n^(1/3); D_CB=(4/3)g^2, D_SB=2 g^2 (Patton-Politis-White 2009)",
+ "caps": "tight = floor(sqrt n); PW = ceil(min(3 sqrt n, n/3)); both reported from the same real-valued b",
+ "grid": "DGP1 rho in {0,.3,.6,.85,-.5} x d in {1,5}; DGP3 GARCH(.15,.80) d=1, (.20,.75) d=1, (.15,.80) d=5 independent-vol and common-vol; n in {250,500}; kernels gaussian, energy_q1.0; R=500; permutation reference B=199 (size reference only, no bootstrap engines)",
+ "oracle": "long path N=50,000; PW at N for M (iid b*=1 exactly); b*(n)=(2G^2/D)^(1/3) n^(1/3) with population g, G; accuracy ~ +/-20%",
+ "decision_rules": {
+  "activate_planB": "raw PW median b_CB (tight cap) < 3 over GARCH d=1 cells -> activate Plan B",
+  "axes": "E_garch = median over GARCH cells of |log2(b_med/b*)|; E_ar = same over AR cells with rho != 0; iid: median b_med and P(b>2) over iid cells",
+  "eligibility": "Plan B eligible iff iid median b <= 2 and iid P(b>2) <= 0.10",
+  "winner": "eligible selector with smallest max(E_garch, E_ar); if none eligible -> no Plan B carried (report H2 nuanced)",
+  "steelman": "report whether the winner's E_garch is below ppw_steelman_x_x2's"
+ },
+ "per_dataset_false_safe": "danger cell: permutation size(0.05) > 0.10; safe label: tr_floor predicted size <= 0.075; FS rate = P(safe label | danger cell); FA rate = P(pred>0.075 | benign cell with size <= 0.075)",
+ "seeds": "SeedSequence(20261220, spawn_key=(20, config_id, rep_id, stream_id))",
+ "written": "2026-12-22 07:06:26",
+ "sha256_of_body": "9e22782988b3d2f7f6a9c0ef6883b7225942a0b42e7026e6de857fc7b7cf0a6f"
+}

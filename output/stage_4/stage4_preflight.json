@@ -1,0 +1,55 @@
+{
+ "written": "2026-12-26 19:31:45",
+ "checks": [
+  {
+   "test": "P1 download and cache",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "test": "P2 screening: at least 3 usable subjects",
+   "passed": true,
+   "detail": "[1, 2, 3, 4]"
+  },
+  {
+   "test": "P3 montages: 19 channels, 8 ROIs, 64 channels",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "test": "P4 phase randomisation keeps power and cross-spectra (relative error < 1e-12)",
+   "passed": true,
+   "detail": "(2.9152730123216925e-16, 3.8275267887011435e-16)"
+  },
+  {
+   "test": "P5 smoothed surrogate keeps the smoothed power spectrum on average",
+   "passed": true,
+   "detail": "(0.996, 1.006)"
+  },
+  {
+   "test": "P6 deterministic; 40 Hz n=1000, 160 Hz n=4000",
+   "passed": true,
+   "detail": "((1000, 19), (4000, 19))"
+  },
+  {
+   "test": "P7 motor-imagery trial pairs found",
+   "passed": true,
+   "detail": "8"
+  },
+  {
+   "test": "P8 lean tr_floor equals the diagnostic used by the methods",
+   "passed": true,
+   "detail": "0.008748525645800408"
+  },
+  {
+   "test": "P9 a damaged shard is detected and recomputed bit-identically",
+   "passed": true,
+   "detail": "26"
+  },
+  {
+   "test": "P10 smoothed surrogate reproduces the true two-sample statistic (mean ratio 0.85-1.15)",
+   "passed": true,
+   "detail": "1.011"
+  }
+ ]
+}

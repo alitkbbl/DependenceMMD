@@ -1,0 +1,87 @@
+{
+ "unit_checks": [
+  {
+   "test": "U1 PPW 2009 constants (D_CB=4/3 g^2, D_SB=2 g^2) vs AR(1) closed form",
+   "passed": true,
+   "threshold": "rel err < 1e-9",
+   "phi0.5": {
+    "b_sb_closed_form_rel_err": 0.0,
+    "cb_over_sb_vs_(3/2)^(1/3)_rel_err": 0.0,
+    "matches_core_integer_routine": true
+   },
+   "phi0.8": {
+    "b_sb_closed_form_rel_err": 4.440892098500626e-16,
+    "cb_over_sb_vs_(3/2)^(1/3)_rel_err": 2.220446049250313e-16,
+    "matches_core_integer_routine": true
+   },
+   "seconds": 0.0036852359771728516
+  },
+  {
+   "test": "U2 iid behaviour (b_hat~1; B1 null calibration z^2 mean~1, false-detect<=10%)",
+   "passed": true,
+   "threshold": "z2 in [0.9,1.2]; detect<=0.10; medians=1",
+   "note": "Plan B2 (info only, not a pass criterion): median b=3, P(b>2)=0.64",
+   "z2_mean": 1.0437826284797211,
+   "b1_false_detect_rate": 0.043333333333333335,
+   "median_b_cb_tight": {
+    "raw": 1.0,
+    "b1": 1.0,
+    "b2": 3.0,
+    "b1na": 1.0,
+    "b2na": 3.0,
+    "ppw": 1.0,
+    "st": 1.0
+   },
+   "P_b_gt_2": {
+    "raw": 0.0,
+    "b1": 0.035,
+    "b2": 0.635,
+    "b1na": 0.035,
+    "b2na": 0.65,
+    "ppw": 0.03,
+    "st": 0.058333333333333334
+   },
+   "seconds": 8.514497518539429
+  },
+  {
+   "test": "U3 B1 scan critical value tau (95% null quantile)",
+   "passed": true,
+   "threshold": "|q95 - 4.16| < 0.25",
+   "q95": 4.115951512037953,
+   "tau": 4.16,
+   "seconds": 0.1420435905456543
+  },
+  {
+   "test": "U4 demeaning adjustment removes the iid bias of g(0), G (M=14)",
+   "passed": true,
+   "threshold": "|mean g_adj/R0 - 1|<0.05, |mean G_adj/R0|<0.25",
+   "g_unadj": 0.901817279361615,
+   "g_adj": 0.9845166805257807,
+   "G_unadj": -0.4922515867025085,
+   "G_adj": -0.04331198038275254,
+   "seconds": 4.995439052581787
+  },
+  {
+   "test": "U5 kill/resume bit-identity (Stage 2A worker)",
+   "passed": true,
+   "threshold": "hashes identical",
+   "interrupted": true,
+   "rows_ref": 80,
+   "rows_resumed": 80,
+   "corrupt_detected": 1,
+   "sha_ref": "fb94b763cb2fb75c",
+   "sha_resumed": "fb94b763cb2fb75c",
+   "seconds": 6.5352463722229
+  },
+  {
+   "check": "U6 long-path oracle vs closed form (Gaussian VAR(1), rho=.6, d=5)",
+   "passed": true,
+   "threshold": "Lambda* within 15%, b*_CB(250) within 25%",
+   "lam_rel_diff": 0.02372303433382139,
+   "bcb_rel_diff": 0.04841899039302189,
+   "detail": "oracle Lambda 3.284 / b* 9.66; closed form Lambda 3.364 / b* 10.15",
+   "test": "U6 long-path oracle vs closed form (Gaussian VAR(1), rho=.6, d=5)"
+  }
+ ],
+ "written": "2026-12-22 07:06:58"
+}

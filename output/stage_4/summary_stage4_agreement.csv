@@ -1,0 +1,17 @@
+analysis,kernel,against,pairs,both,only40,only160,neither,mcnemar_p
+A1_sm,energy_q1.0,160,327,8,1,11,307,0.00634765625
+A1_sm,gaussian,160,327,9,4,6,308,0.75390625
+A2_ec,energy_q1.0,160,109,10,4,5,90,1.0
+A2_ec,gaussian,160,109,8,5,3,93,0.7265625
+A2_eo,energy_q1.0,160,109,14,2,5,88,0.453125
+A2_eo,gaussian,160,109,11,4,4,90,1.0
+B,energy_q1.0,160,109,73,3,11,22,0.057373046875
+B,gaussian,160,109,72,2,11,24,0.0224609375
+A1_sm,energy_q1.0,160bl,327,9,0,2,316,0.5
+A1_sm,gaussian,160bl,327,11,2,5,309,0.453125
+A2_ec,energy_q1.0,160bl,109,10,4,3,92,1.0
+A2_ec,gaussian,160bl,109,9,4,4,92,1.0
+A2_eo,energy_q1.0,160bl,109,15,1,2,91,1.0
+A2_eo,gaussian,160bl,109,13,2,1,93,1.0
+B,energy_q1.0,160bl,109,74,2,4,29,0.6875
+B,gaussian,160bl,109,72,2,5,30,0.453125

@@ -1,0 +1,144 @@
+{
+ "title": "Gate 1b pre-registration",
+ "stage": "1b",
+ "selection_rule": "Primary variant fixed BEFORE Gate-1b data: among PSD-Parzen floored variants with 0 false-safe cells and iid predicted size in [0.04,0.07] at d=1,5,20 (old Stage-1 DGP1 configs, fresh seeds), take lowest Satterthwaite prob-RMSE -> L=2*M_f with demeaning (s2d).",
+ "primary_variant": {
+  "stretch": 2,
+  "floor": true,
+  "demean": true
+ },
+ "sensitivity_variants": {
+  "s4d": {
+   "stretch": 4,
+   "floor": true,
+   "demean": true
+  },
+  "s2": {
+   "stretch": 2,
+   "floor": true,
+   "demean": false
+  }
+ },
+ "demeaning_adjustment": "Parzen window multiplied by kappa = 1/(1 - W/n), W = sum_{h=-L}^{L} w(h/L) (first-order undo of sample-mean-centring bias); tr0 / nu0 untouched (they are the permutation-null moments)",
+ "floor": "M_s = max(2*m_hat_s, ceil(n_s^(1/3)))",
+ "arms_gated": [
+  "tr_floor",
+  "sat_floor"
+ ],
+ "baseline": "base_tr",
+ "apples_to_apples": "tr_floor and sat_floor share the same PSD operator, M-floor, demeaning, c0 and nu0 (U-corrected); only nu differs (nu0 vs nu_LR)",
+ "configs": "AR(1) rho in {0,0.15,0.45,0.75} x d in {1,5,20}; DGP2 (0.10,0.55) d=5; GARCH(0.12,0.82) d=1; kernels gaussian/laplacian/energy_q1.0; n=250/250; R=500; B=499; seed namespace stage_id=11",
+ "excluded_for_stage2_leakage": "rho=0.7 and GARCH(0.10,0.85) never touched",
+ "pass_rules": {
+  "false_safe": "0 cells with pred_0.05 <= 0.075 and obs_0.05 > 0.10 (all 42 cells)",
+  "spearman": "mean within-kernel-family Spearman >= 0.85",
+  "slope": "logit slope in [0.80,1.25] on non-saturated cells (obs_0.05 in [0.005,0.99])",
+  "rmse_gain": "prob-scale RMSE gain >= 20% over base_tr with 95% cluster-bootstrap CI (14 config clusters, 2000 draws) excluding 0",
+  "iid": "all 9 iid cells (rho=0; d=1,5,20; 3 kernels): mean predicted size at 0.05 in [0.03,0.10]"
+ },
+ "winner_rule": "if both gated arms pass: tr_floor unless sat_floor beats it in prob-RMSE with CI excluding 0 (parsimony); if one passes: that one; else Gate 1b fails",
+ "t6_ledger": "T6 budget = 2-process wall-clock <= 15 h (user clarification): Stage 3 extrapolation 15.9 single-core h = ~8 h wall -> PASS",
+ "selection_evidence": [
+  {
+   "variant": "unfloored (Stage-1 arm 1)",
+   "arm": "tr",
+   "iid_pred_d1_5_20": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "false_safe": 7,
+   "rmse_prob": 0.163
+  },
+  {
+   "variant": "floor, L=1M, no demean",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.049,
+    0.043,
+    0.038
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.077
+  },
+  {
+   "variant": "floor, L=2M, no demean",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.048,
+    0.036,
+    0.025
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.048
+  },
+  {
+   "variant": "floor, L=4M, no demean (Stage-1 SUPP arm)",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.041,
+    0.024,
+    0.009
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.062
+  },
+  {
+   "variant": "floor, L=1M, demean",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.053,
+    0.051,
+    0.053
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.067
+  },
+  {
+   "variant": "floor, L=2M, demean  <-- PRE-REGISTERED PRIMARY",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.057,
+    0.051,
+    0.049
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.029
+  },
+  {
+   "variant": "floor, L=2M, demean",
+   "arm": "tr",
+   "iid_pred_d1_5_20": [
+    0.057,
+    0.053,
+    0.056
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.03
+  },
+  {
+   "variant": "floor, L=4M, demean",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.056,
+    0.048,
+    0.034
+   ],
+   "false_safe": 0,
+   "rmse_prob": 0.024
+  },
+  {
+   "variant": "NO floor, L=4M, demean",
+   "arm": "sat",
+   "iid_pred_d1_5_20": [
+    0.051,
+    0.052,
+    0.053
+   ],
+   "false_safe": 7,
+   "rmse_prob": 0.154
+  }
+ ],
+ "written": "2026-12-21 07:49:13",
+ "sha256_of_body": "debdea7a314effb77663564e1354306deb0fbf1b7358b226a596063060b9d4bc"
+}

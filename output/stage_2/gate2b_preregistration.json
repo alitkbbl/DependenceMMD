@@ -1,0 +1,19 @@
+{
+ "title": "Gate 2b pre-registration",
+ "stage_id": 22,
+ "purpose": "Stage 2B: Gate 2 not met (no bootstrap candidate in band in any dependent cell). Test two amendments on FRESH DGPs: (i) kappa = 1/(1-W/n) demeaning correction of the bootstrap statistic (same resamples, p-values pdm_*), (ii) size-oriented block length b = c * b_hat with c in {1,1.5,2,3}, applied ONLY when b_hat > 1 (b_hat = 1 stays 1), capped at the PW cap.",
+ "fresh_dgps": "iid (d=1,5); AR(1) rho in {0.5,0.8} (d=1,5); GARCH(0.08,0.88) d=1, d=5 independent-vol; n=500: iid d=5, AR 0.8 d=5, GARCH d=1; kernels gaussian, energy_q1.0; R=500; B=499. Retired: rho=0.7, GARCH(0.10,0.85), (0.25,0.70). Power slice: AR rho=0.5 d=5 n=250 mean shift 0.15, R=300 (tie-break only).",
+ "candidates": "32 = selector {b1, st} x engine {DWB (l=b_SB), RCBB (b_CB)} x c {1,1.5,2,3} x kappa {off,on}; PW cap",
+ "side_by_side": "2S-SS-SN eta=0.35 (gap = b_CB of b1 and of st), LR-Sat, LR-tr, permutation, fixed DWB/RCBB 20 and 40 (kappa off/on) on the same datasets",
+ "size_cells": "22 = 11 configs x 2 kernels (non-GARCH: 16 cells; GARCH: 6 cells)",
+ "rules": {
+  "tier1": "eligible iff in-band (Bradley [0.025,0.075] at alpha=0.05) in >= 20 of 22 cells AND iid McNemar non-inferior to the plain fixed-20 of the same engine (exact one-sided p > 0.05 for 'candidate rejects more', pooled over the 6 iid cells)",
+  "tier2": "declared in advance because GARCH(0.10,0.85) was beyond every resampling engine in Stage 2B: eligible iff in-band in >= 15 of the 16 NON-GARCH cells AND McNemar as above; GARCH cells are then reported, not gated, and the ledger reads 'Gate 2 met for linear dependence only'",
+  "winner": "among eligible (tier 1 if any, else tier 2): smallest RMSE(size-0.05) over that tier's cells; candidates within 10% of the smallest RMSE are tied -> highest mean power in the shift slice -> smaller c -> kappa off",
+  "locks": "selector, engine (DWB vs RCBB), c, kappa of the winner; none eligible -> Gate 2b fails and the ledger reads so; amendments are then NOT adopted",
+  "amendment_value": "report best (c=1,kappa off) vs best kappa-only vs best c-only vs best both, in-band counts and RMSE"
+ },
+ "seeds": "SeedSequence(20261220, spawn_key=(22, config_id, rep_id, stream_id))",
+ "written": "2026-12-24 08:44:29",
+ "sha256_of_body": "55c0f24fa05f963aab484386323e541c118c628f71e1f57d2733403420c9e3c1"
+}

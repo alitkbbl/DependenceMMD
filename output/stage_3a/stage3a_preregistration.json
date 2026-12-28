@@ -1,0 +1,42 @@
+{
+ "written": "2026-12-24 10:50:03",
+ "stage_id": 30,
+ "master_seed": 20261220,
+ "R": 1000,
+ "B": 499,
+ "grid_sha256": "92b080aaa51d3ce8edfa057c68165d395fba2dacc0a843c1988e0164d0ad4914",
+ "src": {
+  "block_selection.py": "333dbb4a3dbc113a",
+  "calibration_methods.py": "867a6a0ae6f06f3a",
+  "core_mmd_energy.py": "47657ce325fb6474",
+  "dgps.py": "be5574f390286269",
+  "gate2b.py": "65363117a393a123",
+  "stage1_pipeline.py": "f9e0b8fdb17178a2",
+  "stage2a.py": "1dea977a11576edd",
+  "stage2b.py": "9f7e99449f6c2473",
+  "stage3a.py": "75b5b516a2a17b84"
+ },
+ "status": "DWB-ad/RCBB-ad (c=3, kappa on) are POST-HOC amendments: Gate 2b failed its pre-registered rule.",
+ "band": [
+  0.025,
+  0.075
+ ],
+ "severe_above": 0.1,
+ "primary": [
+  "perm",
+  "dwb20",
+  "dwb_ad",
+  "rcbb_ad",
+  "ssn",
+  "lrsat"
+ ],
+ "core_kernels": [
+  "gaussian",
+  "energy_q1.0"
+ ],
+ "extra_kernels": [
+  "laplacian",
+  "energy_q0.5",
+  "energy_q1.5"
+ ]
+}
