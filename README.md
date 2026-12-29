@@ -5,8 +5,6 @@ Code, results and manuscript sources for the paper:
 > **Dependence-Aware Two-Sample Testing with Kernel MMD and Energy Distance: Pre-Test Diagnostics, Finite-Sample Bootstrap Corrections, and Empirical Validation on Multichannel EEG**
 > Ali Taghizadeh, Department of Mathematics and Computer Science, Amirkabir University of Technology (Tehran Polytechnic)
 
-> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](paper/CSDA//main.pdf)**
-
 ## Why this project
 
 Kernel MMD and energy distance are popular tools for asking whether two multivariate samples come from the same distribution. They are usually calibrated by random permutation, which assumes that observations are exchangeable. Time series such as EEG recordings or financial returns are not, and the test can then reject a true null hypothesis far more often than its nominal level suggests.
@@ -16,6 +14,8 @@ This project looks at three practical questions:
 1. Is the dependence in a given data set strong enough to require a correction?
 2. How should dependent bootstraps be tuned in finite samples?
 3. Which test should be used, and when?
+
+> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](paper/CSDA//main.pdf)**
 
 ## What is included
 
