@@ -15,7 +15,7 @@ This project looks at three practical questions:
 2. How should dependent bootstraps be tuned in finite samples?
 3. Which test should be used, and when?
 
-> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](https://www.google.com/search?q=paper%2Fjournal%2Fmain.pdf)**
+> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](paper/journal/main.pdf)**
 
 ## What is included
 
@@ -126,16 +126,6 @@ The main building blocks are `core_mmd_energy.py`, `calibration_methods.py`, `bl
 ```bash
 pip install jupyterlab
 jupyter lab notebooks/
-```
-
-### Building the manuscript
-
-You need a standard TeX Live installation (`pdflatex` and `bibtex`):
-
-```bash
-cd paper/journal
-pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
-pdflatex supplement.tex && bibtex supplement && pdflatex supplement.tex && pdflatex supplement.tex
 ```
 
 ## Data
