@@ -1,4 +1,4 @@
-\documentclass[preprint,12pt,authoryear]{elsarticle}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -8,6 +8,9 @@
 \usepackage{graphicx}
 \usepackage{placeins}
 \usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage[authoryear,round]{natbib}
+\usepackage{setspace}
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage[margin=1in]{geometry}
@@ -16,15 +19,15 @@
   colorlinks=true,
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
-  urlcolor=blue!60!black
+  urlcolor=blue!60!black,
+  pdfauthor={}
 }
+\onehalfspacing
 
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.75}
-
-\journal{Computational Statistics \& Data Analysis}
 
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
@@ -37,21 +40,10 @@
 
 \begin{document}
 
-\begin{frontmatter}
-
 \title{Online Supplementary Material for ``Dependence-Aware Two-Sample Testing with Kernel MMD and Energy Distance: Pre-Test Diagnostics, Finite-Sample Bootstrap Corrections, and Empirical Validation on Multichannel EEG''}
-
-\author[inst1]{Ali Taghizadeh\corref{cor1}}
-\ead{ali.taghizade@aut.ac.ir}
-\cortext[cor1]{Corresponding author.}
-
-\affiliation[inst1]{
-  organization={Department of Mathematics and Computer Science, Amirkabir University of Technology (Tehran Polytechnic)},
-  city={Tehran},
-  country={Iran}
-}
-
-\end{frontmatter}
+\author{}
+\date{}
+\maketitle
 
 \noindent This supplement provides the complete ADEMP simulation parameter grid (Section~\ref{sec:supp_ademp}), Supplementary Figures~S1--S6 (Section~\ref{sec:supp_figs}), and a post-hoc empirical audit of the two-stage pre-test workflow (Section~\ref{sec:supp_twostage}) referenced in the main paper. All notation, calibration methods, and fixed tuning parameters match Sections~2--6 of the main text.
 
@@ -194,7 +186,7 @@ Three findings emerge. First, overall null RMSE is nearly unchanged relative to 
 
 \FloatBarrier
 
-\bibliographystyle{elsarticle-harv}
+\bibliographystyle{plainnat}
 \bibliography{references}
 
 \end{document}

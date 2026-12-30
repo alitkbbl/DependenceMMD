@@ -1,4 +1,4 @@
-\documentclass[preprint,12pt,authoryear]{elsarticle}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -8,7 +8,11 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{placeins}
+\usepackage[title]{appendix}
 \usepackage{xcolor}
+\usepackage{lmodern}
+\usepackage[authoryear,round]{natbib}
+\usepackage{setspace}
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage[margin=1in]{geometry}
@@ -17,15 +21,15 @@
   colorlinks=true,
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
-  urlcolor=blue!60!black
+  urlcolor=blue!60!black,
+  pdfauthor={}
 }
+\onehalfspacing
 
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.75}
-
-\journal{Computational Statistics \& Data Analysis}
 
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator{\Var}{Var}
@@ -43,30 +47,19 @@
 
 \begin{document}
 
-\begin{frontmatter}
-
 \title{Dependence-Aware Two-Sample Testing with Kernel MMD and Energy Distance: Pre-Test Diagnostics, Finite-Sample Bootstrap Corrections, and Empirical Validation on Multichannel EEG}
-
-\author[inst1]{Ali Taghizadeh\corref{cor1}}
-\ead{ali.taghizade@aut.ac.ir}
-\cortext[cor1]{Corresponding author.}
-
-\affiliation[inst1]{
-  organization={Department of Mathematics and Computer Science, Amirkabir University of Technology (Tehran Polytechnic)},
-  city={Tehran},
-  country={Iran}
-}
+\author{}
+\date{}
+\maketitle
 
 \begin{abstract}
-Kernel maximum mean discrepancy and energy distance are standard tools for comparing multivariate distributions, but their usual permutation calibration assumes exchangeability and can fail badly when observations are serially dependent. Dependence-robust alternatives exist, but guidance is scarce on when they are needed, how to tune them, and which to prefer. First, we propose a resampling-free diagnostic, built from lag autocovariances of the centered Gram matrix, that predicts the size of the permutation test before it is run; at the simulation-configuration level it never labelled permutation safe when its size was severely inflated. A post-hoc empirical audit of the resulting two-stage workflow finds little average size distortion, with exceptions under small-sample volatility clustering and negative autocorrelation. Second, we show that combining a demeaning correction with longer blocks markedly improves the calibration of adaptive wild and block bootstraps, without visible loss of size-adjusted power relative to a fixed-bandwidth wild bootstrap. Third, simulations spanning diverse dependence structures and heavy tails show that a two-sample self-normalized test offers the most robust size control at low computational cost, whereas the corrected dependent wild bootstrap is considerably more powerful when both tests hold their level. Electroencephalography recordings from 109 subjects illustrate these trade-offs: dependence-aware calibration substantially reduces, although it does not eliminate, rejections between segments of the same resting state, while eyes-open and eyes-closed conditions are still distinguished in most subjects. No method is uniformly reliable, and short oscillatory segments and small-sample volatility clustering remain difficult. The findings yield a practical testing workflow.
+\noindent \{Monte Carlo simulation is used to develop and validate resampling-free pre-test diagnostics and finite-sample bootstrap corrections for dependence-aware kernel two-sample tests.\} Kernel MMD and energy distance permutation tests can fail under serial dependence. Our resampling-free diagnostic predicts their size, never labelling severely size-inflated configurations safe. A post-hoc two-stage audit shows little average distortion, excepting small-sample volatility clustering and negative autocorrelation. Demeaning correction plus longer blocks markedly improves adaptive wild and block bootstrap calibration, without visible size-adjusted power loss versus fixed-bandwidth wild bootstrap. Across diverse dependence and heavy tails, self-normalization controls size most robustly and cheaply; corrected dependent wild bootstrap is considerably more powerful when both hold level. In 109-subject EEG data, dependence-aware calibration substantially reduces, not eliminates, same-resting-state rejections, yet distinguishes eyes-open from eyes-closed in most. No method is uniformly reliable; short oscillatory segments and small-sample volatility clustering remain difficult. A practical workflow follows.
 \end{abstract}
 
-\begin{keyword}
-Maximum mean discrepancy \sep Energy distance \sep Dependent wild bootstrap \sep Block bootstrap \sep Self-normalization \sep Diagnostics \sep Electroencephalography
-\MSC[2020] 62G10 \sep 62G09 \sep 62M10 \sep 62H15
-\end{keyword}
+\noindent\textbf{Keywords:} Maximum mean discrepancy; Energy distance; Dependent wild bootstrap; Block bootstrap; Self-normalization; Diagnostics; Electroencephalography
 
-\end{frontmatter}
+\smallskip
+\noindent\textbf{2020 Mathematics Subject Classification:} 62G10; 62G09; 62M10; 62H15
 
 % ==============================================================================
 \section{Introduction}
@@ -98,7 +91,7 @@ The present paper addresses these questions, and its contributions are as follow
   \item We study all 109 subjects of the PhysioNet EEG Motor Movement/Imagery data \citep{schalk2004bci2000,goldberger2000physiobank}. The analysis reveals a pitfall in building surrogate null data by phase randomization \citep{prichard1994generating}, documents the role of high-pass filtering and within-recording nonstationarity, and examines the effects of channel selection, sampling rate and segment length.
 \end{itemize}
 
-The remainder of the paper is organized as follows. Section~\ref{sec:methods} sets out the common MMD and energy-distance framework and the calibration methods. Section~\ref{sec:diagnostic} introduces the pre-test diagnostic and states two asymptotic properties, proved in \ref{app:proofs}. Sections~\ref{sec:sim} and~\ref{sec:eeg} present the simulation study and the EEG analysis. Section~\ref{sec:guidelines} turns the findings into practical recommendations, and Section~\ref{sec:discussion} concludes with limitations and directions for future work.
+The remainder of the paper is organized as follows. Section~\ref{sec:methods} sets out the common MMD and energy-distance framework and the calibration methods. Section~\ref{sec:diagnostic} introduces the pre-test diagnostic and states two asymptotic properties, proved in Appendix~\ref{app:proofs}. Sections~\ref{sec:sim} and~\ref{sec:eeg} present the simulation study and the EEG analysis. Section~\ref{sec:guidelines} turns the findings into practical recommendations, and Section~\ref{sec:discussion} concludes with limitations and directions for future work.
 
 % ==============================================================================
 \section{Framework and dependence-aware calibration methods}
@@ -260,7 +253,7 @@ The index $\widehat{\Lambda}_{\mathrm{tr}}$ measures how much serial dependence 
 \subsection{Two asymptotic properties}
 \label{sec:properties}
 
-We now give two large-sample results, one for the self-normalized test and one for the inflation index. Both are proved in \ref{app:proofs}.
+We now give two large-sample results, one for the self-normalized test and one for the inflation index. Both are proved in Appendix~\ref{app:proofs}.
 
 \begin{assumption}[Invariance principle]
 \label{ass:fclt}
@@ -702,7 +695,7 @@ These limitations point to natural extensions: block-length selectors built on k
 
 \FloatBarrier
 
-\appendix
+\begin{appendices}
 \section{Proofs}
 \label{app:proofs}
 
@@ -748,23 +741,22 @@ The first term tends to zero in probability. The second is at most $2\sum_{h \ge
 If the observations are independent, $R(h)=0$ for $h \ge 1$, so that $\tr(V_Z) = \tr(\Sigma_{0,Z})$ and $\Lambda = 1$. For $\hat{\nu}_0$, let $\hat{\Sigma}_Z$ be the empirical covariance operator of $\phi(Z_1), \dots, \phi(Z_{n_z})$. The first sum defining $\hat{t}_2$ in~\eqref{eq:moments} equals the squared Hilbert--Schmidt norm of $\hat{\rho}_y \hat{\Sigma}_X + \hat{\rho}_x \hat{\Sigma}_Y$. By the law of large numbers in the space of Hilbert--Schmidt operators, $\hat{\Sigma}_Z \to \Sigma_{0,Z}$, so this norm tends to $\tr(\Sigma_w^2) > 0$. The diagonal sum is of order $1/\min(n_x,n_y)$ in probability, since $\E\|\psi_t\|_{\Hk}^4 < \infty$. Also, $\hat{t}_1 \to \tr(\Sigma_w)$. Therefore $\hat{t}_1^{\,2}/\hat{t}_2 \to \nu_0$, and $\nu_0 \ge 1$ because $\Sigma_w$ is positive semidefinite, so the truncation in~\eqref{eq:nu0} is asymptotically inactive and $\hat{\nu}_0 \to \nu_0$, all in probability. Finally, $c_0 > 0$ cancels in~\eqref{eq:alpha_pred}, so that $\hat{\alpha}_{\mathrm{pred}} = g(\widehat{\Lambda}_{\mathrm{tr}}, \hat{\nu}_0)$, where $g(\lambda,\nu) = \Prob\{\chi^2_{\nu} > q_{1-\alpha}(\chi^2_{\nu})/\lambda\}$. The function $g$ is continuous on $(0,\infty)^2$ and $g(1,\nu) = \alpha$ for every $\nu > 0$, which gives $\hat{\alpha}_{\mathrm{pred}} \to g(1,\nu_0) = \alpha$ in probability.
 \end{proof}
 
-\section*{Data and code availability}
-The EEG recordings are publicly available from PhysioNet \citep{goldberger2000physiobank,schalk2004bci2000}. The Python code, analysis manifests, summary tables and scripts that reproduce the figures and tables are publicly available at \url{https://github.com/alitkbbl/DependenceMMD}. The online supplement contains Supplementary Figures~S1--S7 (effective sample size, $p$-value Q--Q plots, heavy-tail null calibration, power curves for the energy distance, the 25\,s synthetic EEG null sweep, calibration of the diagnostic and the two-stage procedure) and the post-hoc two-stage audit (Section~S3, Table~S2 and Figure~S7).
+\end{appendices}
 
-\section*{CRediT authorship contribution statement}
-\textbf{Ali Taghizadeh:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review and editing.
+\section*{Disclosure statement}
+The author reports there are no competing interests to declare.
 
 \section*{Funding}
-This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+This research received no specific grant from any funding agency.
 
-\section*{Declaration of competing interest}
-The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+\section*{Data availability statement}
+The EEG recordings are publicly available from PhysioNet \citep{goldberger2000physiobank,schalk2004bci2000}. Complete Python code to reproduce all simulations and empirical analyses will be made publicly available upon publication (and is available to editors/reviewers in anonymized form). The online supplement contains Supplementary Figures~S1--S7 (effective sample size, $p$-value Q--Q plots, heavy-tail null calibration, power curves for the energy distance, the 25\,s synthetic EEG null sweep, calibration of the diagnostic and the two-stage procedure) and the post-hoc two-stage audit (Section~S3, Table~S2 and Figure~S7).
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the author used Claude (Anthropic) and Gemini (Google) in order to improve the readability and language of the manuscript, to assist with formatting references, and to assist in writing and debugging the analysis scripts. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 \FloatBarrier
 
-\bibliographystyle{elsarticle-harv}
+\bibliographystyle{plainnat}
 \bibliography{references}
 
 \end{document}

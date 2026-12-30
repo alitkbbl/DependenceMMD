@@ -1,7 +1,0 @@
-Highlights
-
-- A resampling-free diagnostic flags when permutation tests fail under dependence
-- Two finite-sample corrections improve calibration of adaptive bootstraps
-- Two-sample self-normalization gives the most robust size control at low cost
-- A corrected wild bootstrap is more powerful when both tests hold their level
-- EEG data from 109 subjects show how naive permutation testing can mislead

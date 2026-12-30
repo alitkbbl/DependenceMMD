@@ -15,7 +15,7 @@ This project looks at three practical questions:
 2. How should dependent bootstraps be tuned in finite samples?
 3. Which test should be used, and when?
 
-> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](paper/CSDA//main.pdf)**
+> 📄 **Full methodology, derivations, and discussion:** **[Read the complete manuscript →](https://www.google.com/search?q=paper%2Fjournal%2Fmain.pdf)**
 
 ## What is included
 
@@ -81,7 +81,7 @@ On stationary surrogate data (8, 19 and 64 channels), the dependence-aware tests
 | `notebooks/` | Colab notebooks for the experiments, grouped by stage |
 | `oracles/` | Tabulated CDF of the self-normalization pivot (`sn_pivot_cdf.npz`) |
 | `output/` | Summary tables, manifests and experimental outputs |
-| `paper/CSDA/` | Manuscript and supplement sources, references, highlights and figures |
+| `paper/journal/` | Manuscript and supplement sources, references and figures |
 | `requirements.txt` | Python dependencies |
 
 ## Getting started
@@ -130,12 +130,12 @@ jupyter lab notebooks/
 
 ### Building the manuscript
 
-You need a TeX Live installation that includes `elsarticle`:
+You need a standard TeX Live installation (`pdflatex` and `bibtex`):
 
 ```bash
-cd paper/CSDA
+cd paper/journal
 pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
-pdflatex supplement.tex && pdflatex supplement.tex
+pdflatex supplement.tex && bibtex supplement && pdflatex supplement.tex && pdflatex supplement.tex
 ```
 
 ## Data
@@ -144,4 +144,4 @@ The EEG recordings come from the publicly available [PhysioNet EEG Motor Movemen
 
 ## License and contact
 
-See [LICENSE](LICENSE) for terms of use. Questions and feedback are welcome at `alitaghi8305@gmail.com`.
+See [LICENSE](https://www.google.com/search?q=LICENSE) for terms of use. Questions and feedback are welcome at `ali.taghizade@aut.ac.ir`.
