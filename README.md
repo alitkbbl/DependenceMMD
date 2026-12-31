@@ -134,4 +134,4 @@ The EEG recordings come from the publicly available [PhysioNet EEG Motor Movemen
 
 ## License and contact
 
-See [LICENSE](https://www.google.com/search?q=LICENSE) for terms of use. Questions and feedback are welcome at `ali.taghizade@aut.ac.ir`.
+See [LICENSE](https://www.google.com/search?q=LICENSE) for terms of use. Questions and feedback are welcome at `alitaghi8305@gmail.com`.
